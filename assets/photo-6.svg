@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+  <defs>
+    <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b0f1a"/>
+      <stop offset="100%" stop-color="#2a0b16"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="500" fill="url(#nightSky)"/>
+  <rect x="20" y="20" width="360" height="460" fill="none" stroke="#c9b27a" stroke-opacity="0.4" stroke-width="1.2"/>
+  <!-- Twinkling Stars -->
+  <circle cx="85" cy="95" r="2" fill="#f2d58a"/>
+  <circle cx="155" cy="70" r="1.5" fill="#ffffff" opacity="0.8"/>
+  <circle cx="255" cy="88" r="2.2" fill="#f2d58a"/>
+  <circle cx="315" cy="120" r="1.5" fill="#ffffff" opacity="0.7"/>
+  <circle cx="110" cy="195" r="1.6" fill="#ffffff" opacity="0.7"/>
+  <circle cx="300" cy="215" r="2" fill="#f2d58a"/>
+  <!-- Glowing Lanterns -->
+  <line x1="145" y1="20" x2="145" y2="165" stroke="#c9b27a" stroke-width="1"/>
+  <rect x="125" y="165" width="40" height="62" rx="14" fill="#f2d58a" fill-opacity="0.22" stroke="#f2d58a" stroke-width="1.5"/>
+  <circle cx="145" cy="196" r="10" fill="#ffd27a" opacity="0.8"/>
+  <line x1="245" y1="20" x2="245" y2="135" stroke="#c9b27a" stroke-width="1"/>
+  <rect x="222" y="135" width="46" height="72" rx="16" fill="#f2d58a" fill-opacity="0.24" stroke="#f2d58a" stroke-width="1.5"/>
+  <circle cx="245" cy="171" r="12" fill="#ffd27a" opacity="0.85"/>
+  <text x="200" y="425" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="18" fill="#f2d58a">Under the Stars</text>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760">
+  <defs>
+    <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#071617"/>
+      <stop offset="55%" stop-color="#0e2a2b"/>
+      <stop offset="100%" stop-color="#173e3c"/>
+    </linearGradient>
+    <linearGradient id="waterNight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a2021"/>
+      <stop offset="100%" stop-color="#051112"/>
+    </linearGradient>
+    <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffe7a3" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#b5894c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="760" fill="url(#skyNight)"/>
+  <!-- Crescent Moon & Starry Sky -->
+  <circle cx="430" cy="185" r="26" fill="#f7e3b0" opacity="0.9"/>
+  <circle cx="442" cy="178" r="23" fill="#091d1e"/>
+  <g fill="#f7e3b0">
+    <circle cx="150" cy="175" r="2"/><circle cx="215" cy="135" r="1.5"/><circle cx="320" cy="145" r="2.2"/>
+    <circle cx="265" cy="215" r="1.6"/><circle cx="375" cy="235" r="1.8"/><circle cx="180" cy="260" r="1.5"/>
+    <circle cx="475" cy="270" r="2"/><circle cx="130" cy="310" r="1.6"/><circle cx="330" cy="95" r="1.8"/>
+  </g>
+  <!-- Distant Hills -->
+  <path d="M0 440 Q110 385 220 425 Q335 370 460 415 Q540 390 600 420 L600 500 L0 500 Z" fill="#0b2223"/>
+  <!-- Lit Palace Silhouette -->
+  <path d="M95 495 L95 390 L135 390 L135 355 Q160 325 185 355 L185 390 L245 390 L245 340 Q300 285 355 340 L355 390 L415 390 L415 355 Q440 325 465 355 L465 390 L505 390 L505 495 Z" fill="#123233" stroke="#e6bd79" stroke-width="1.5"/>
+  <!-- Warm Glowing Palace Arches -->
+  <path d="M275 495 L275 425 Q300 398 325 425 L325 495 Z" fill="#ffcf75" opacity="0.9"/>
+  <path d="M198 495 L198 440 Q215 420 232 440 L232 495 Z" fill="#f0a850" opacity="0.8"/>
+  <path d="M368 495 L368 440 Q385 420 402 440 L402 495 Z" fill="#f0a850" opacity="0.8"/>
+  <!-- Hanging Glowing Lanterns -->
+  <circle cx="215" cy="245" r="34" fill="url(#lanternGlow)"/>
+  <line x1="215" y1="80" x2="215" y2="225" stroke="#e6bd79" stroke-width="1.2"/>
+  <rect x="203" y="225" width="24" height="36" rx="10" fill="#ffe08c" stroke="#b5894c" stroke-width="1.5"/>
+  <circle cx="385" cy="275" r="38" fill="url(#lanternGlow)"/>
+  <line x1="385" y1="75" x2="385" y2="252" stroke="#e6bd79" stroke-width="1.2"/>
+  <rect x="371" y="252" width="28" height="42" rx="12" fill="#ffe08c" stroke="#b5894c" stroke-width="1.5"/>
+  <!-- Midnight Lake & Golden Reflections -->
+  <rect x="0" y="495" width="600" height="265" fill="url(#waterNight)"/>
+  <ellipse cx="300" cy="542" rx="120" ry="6" fill="#ffcf75" opacity="0.5"/>
+  <ellipse cx="300" cy="575" rx="75" ry="4" fill="#ffcf75" opacity="0.38"/>
+  <ellipse cx="215" cy="555" rx="34" ry="3" fill="#ffe08c" opacity="0.35"/>
+  <ellipse cx="385" cy="565" rx="38" ry="3" fill="#ffe08c" opacity="0.35"/>
+  <!-- Outer Frame -->
+  <path d="M0 0 L600 0 L600 760 L0 760 Z M55 715 L545 715 L545 255 Q545 145 450 110 Q365 80 300 38 Q235 80 150 110 Q55 145 55 255 Z" fill="#0e2a2b" fill-rule="evenodd"/>
+  <path d="M55 715 L545 715 L545 255 Q545 145 450 110 Q365 80 300 38 Q235 80 150 110 Q55 145 55 255 Z" fill="none" stroke="#e6bd79" stroke-width="2.2"/>
+  <text x="300" y="688" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="18" fill="#f7e3b0" letter-spacing="2">Starlit Udaipur</text>
+</svg>

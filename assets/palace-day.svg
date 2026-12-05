@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760">
+  <defs>
+    <linearGradient id="skyDay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7efe4"/>
+      <stop offset="55%" stop-color="#f2dfd0"/>
+      <stop offset="100%" stop-color="#e7c6b3"/>
+    </linearGradient>
+    <linearGradient id="waterDay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9cbab7"/>
+      <stop offset="100%" stop-color="#4e7978"/>
+    </linearGradient>
+    <linearGradient id="brassSun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e6bd79"/>
+      <stop offset="100%" stop-color="#b84a39"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="760" fill="url(#skyDay)"/>
+  <!-- Sunlit warm sun -->
+  <circle cx="300" cy="285" r="84" fill="url(#brassSun)" opacity="0.72"/>
+  <circle cx="300" cy="285" r="112" fill="none" stroke="#b5894c" stroke-width="1" stroke-dasharray="4 6" opacity="0.6"/>
+  <!-- Distant Aravalli Hills -->
+  <path d="M0 440 Q110 385 220 425 Q335 370 460 415 Q540 390 600 420 L600 500 L0 500 Z" fill="#d4b5a0" opacity="0.65"/>
+  <!-- Heritage Palace Silhouette in Terracotta Sandstone -->
+  <path d="M95 495 L95 390 L135 390 L135 355 Q160 325 185 355 L185 390 L245 390 L245 340 Q300 285 355 340 L355 390 L415 390 L415 355 Q440 325 465 355 L465 390 L505 390 L505 495 Z" fill="#e6cab5" stroke="#9c5b34" stroke-width="1.5"/>
+  <!-- Palace Arches -->
+  <path d="M275 495 L275 425 Q300 398 325 425 L325 495 Z" fill="#b84a39" opacity="0.8"/>
+  <path d="M198 495 L198 440 Q215 420 232 440 L232 495 Z" fill="#9c5b34" opacity="0.6"/>
+  <path d="M368 495 L368 440 Q385 420 402 440 L402 495 Z" fill="#9c5b34" opacity="0.6"/>
+  <!-- Shimmering Pichola Lake -->
+  <rect x="0" y="495" width="600" height="265" fill="url(#waterDay)"/>
+  <ellipse cx="300" cy="545" rx="140" ry="6" fill="#f7efe4" opacity="0.45"/>
+  <ellipse cx="300" cy="580" rx="95" ry="4" fill="#f7efe4" opacity="0.35"/>
+  <ellipse cx="300" cy="615" rx="58" ry="3" fill="#e6bd79" opacity="0.45"/>
+  <!-- Foreground Scalloped Sandstone Arch Frame -->
+  <path d="M0 0 L600 0 L600 760 L0 760 Z M55 715 L545 715 L545 255 Q545 145 450 110 Q365 80 300 38 Q235 80 150 110 Q55 145 55 255 Z" fill="#faf6f0" fill-rule="evenodd"/>
+  <path d="M55 715 L545 715 L545 255 Q545 145 450 110 Q365 80 300 38 Q235 80 150 110 Q55 145 55 255 Z" fill="none" stroke="#b5894c" stroke-width="2.2"/>
+  <!-- Botanical sprigs on corners -->
+  <path d="M68 170 Q108 135 152 142" fill="none" stroke="#143632" stroke-width="1.6"/>
+  <circle cx="115" cy="140" r="6" fill="#b84a39" opacity="0.85"/>
+  <circle cx="136" cy="146" r="4.5" fill="#e6bd79"/>
+  <path d="M532 170 Q492 135 448 142" fill="none" stroke="#143632" stroke-width="1.6"/>
+  <circle cx="485" cy="140" r="6" fill="#b84a39" opacity="0.85"/>
+  <circle cx="464" cy="146" r="4.5" fill="#e6bd79"/>
+  <text x="300" y="688" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="18" fill="#faf6f0" letter-spacing="2">Lakeview Courtyard</text>
+</svg>
