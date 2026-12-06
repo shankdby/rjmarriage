@@ -884,6 +884,7 @@
       flipToBack.addEventListener("click", (e) => {
         e.stopPropagation();
         slot.classList.add("flipped");
+        slot.style.transform = "none";
       });
       fCtrl.appendChild(flipToBack);
       front.appendChild(fCtrl);
@@ -918,6 +919,7 @@
       flipToFront.addEventListener("click", (e) => {
         e.stopPropagation();
         slot.classList.remove("flipped");
+        updateGenieScroll();
       });
       bCtrl.appendChild(flipToFront);
       back.appendChild(bCtrl);
@@ -949,6 +951,10 @@
     const slots = document.querySelectorAll(".flip-slot");
     const vh = window.innerHeight || 800;
     slots.forEach((slot) => {
+      if (slot.classList.contains("flipped")) {
+        slot.style.transform = "none";
+        return;
+      }
       const r = slot.getBoundingClientRect();
       const center = r.top + r.height / 2;
       const dist = (center - vh / 2) / (vh * 0.65);
