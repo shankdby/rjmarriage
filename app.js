@@ -53,11 +53,23 @@
   function renderHeroAndDock() {
     if (cfg.pageTitle) document.title = cfg.pageTitle;
     const c = cfg.couple || {};
-    document.getElementById("brand-crest").textContent = c.monogram || "K & M";
+    const crest = document.getElementById("brand-crest");
+    const crestImg = crest ? crest.querySelector("img") : null;
+    if (crestImg && c.logoImg) {
+      crestImg.src = c.logoImg;
+    } else if (crest) {
+      crest.textContent = c.monogram || "R & A";
+    }
+
     document.getElementById("hero-dates").textContent = c.datesLabel || "";
     document.getElementById("hero-venue").textContent = c.venueLabel || "";
     document.getElementById("hashtag-btn").textContent = c.hashtag || "";
-    document.getElementById("hero-names").innerHTML = `${c.firstPartner || "Kabir"} <span class="amp">&amp;</span><br />${c.secondPartner || "Meera"}`;
+    document.getElementById("hero-names").innerHTML = `${c.firstPartner || "Rohit"} <span class="amp">&amp;</span><br />${c.secondPartner || "Akshita"}`;
+
+    const dayImg = document.getElementById("portal-day");
+    const nightImg = document.getElementById("portal-night");
+    if (dayImg && c.dayLayerImg) dayImg.src = c.dayLayerImg;
+    if (nightImg && c.nightLayerImg) nightImg.src = c.nightLayerImg;
 
     const dockRoot = document.getElementById("dock-links");
     (cfg.dockNav || []).forEach((item, idx) => {
@@ -69,7 +81,7 @@
   }
 
   function startCountdown() {
-    const target = new Date((cfg.couple && cfg.couple.countdownTargetIso) || "2027-11-21T10:00:00+05:30").getTime();
+    const target = new Date((cfg.couple && cfg.couple.countdownTargetIso) || "2027-02-19T13:00:00+05:30").getTime();
     const dEl = document.getElementById("cd-days");
     const hEl = document.getElementById("cd-hours");
     const mEl = document.getElementById("cd-mins");
@@ -103,23 +115,35 @@
   }
 
   function setupClipPathScrollReveals() {
-    const targets = document.querySelectorAll(".clip-reveal-scroll");
-    if (typeof IntersectionObserver === "undefined") {
-      targets.forEach((t) => t.classList.add("revealed"));
-      return;
+    const targets = Array.from(document.querySelectorAll(".clip-reveal-scroll"));
+    function revealVisible() {
+      const cutoff = (window.innerHeight || 800) * 0.96;
+      targets.forEach((t) => {
+        if (t.classList.contains("revealed")) return;
+        const r = t.getBoundingClientRect();
+        if (r.top <= cutoff) {
+          t.classList.add("revealed");
+        }
+      });
     }
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting) {
-            en.target.classList.add("revealed");
-            io.unobserve(en.target);
-          }
-        });
-      },
-      { threshold: 0.2 }
-    );
-    targets.forEach((t) => io.observe(t));
+    if (typeof IntersectionObserver !== "undefined") {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((en) => {
+            if (en.isIntersecting) {
+              en.target.classList.add("revealed");
+              io.unobserve(en.target);
+            }
+          });
+        },
+        { threshold: 0 }
+      );
+      targets.forEach((t) => io.observe(t));
+    } else {
+      targets.forEach((t) => t.classList.add("revealed"));
+    }
+    revealVisible();
+    window.addEventListener("scroll", revealVisible, { passive: true });
   }
 
   /* ---------------- Effect #1: Liquid Cursor Reveal Portal ---------------- */
@@ -197,7 +221,7 @@
         ctx.globalCompositeOperation = "source-over";
 
         if (pointer) {
-          ctx.strokeStyle = "rgba(230, 189, 121, 0.55)";
+          ctx.strokeStyle = "rgba(217, 184, 120, 0.72)";
           ctx.lineWidth = 1.6;
           ctx.beginPath();
           ctx.arc(pointer.x, pointer.y, 78, 0, Math.PI * 2);
@@ -228,47 +252,76 @@
     requestAnimationFrame(render);
   }
 
-  /* ---------------- Effect #4: Crisp Monogram Seal + Particle Disintegration ---------------- */
+  /* ---------------- Effect #4: Crisp R.A Monogram Seal + Particle Disintegration ---------------- */
   function setupDisintegrationSeal() {
     const canvas = document.getElementById("seal-canvas");
     const ctx = canvas.getContext("2d");
+    const c = cfg.couple || {};
     const particles = [];
     let cssW = 340;
     let cssH = 104;
     let activeDisintegration = false;
 
-    function drawCrispCrest(targetCtx, width, height) {
-      targetCtx.strokeStyle = "#e6bd79";
+    const logoImg = new Image();
+    let logoLoaded = false;
+    if (c.logoImg) {
+      logoImg.onload = () => {
+        logoLoaded = true;
+        buildParticles();
+      };
+      logoImg.src = c.logoImg;
+    }
+
+    function drawCrispCrest(targetCtx, width, height, allowImg) {
+      const cx = 54;
+      const cy = height / 2;
+
+      targetCtx.strokeStyle = "#9a6b16";
       targetCtx.lineWidth = 1.8;
       targetCtx.beginPath();
-      targetCtx.arc(54, height / 2, 32, 0, Math.PI * 2);
+      targetCtx.arc(cx, cy, 32, 0, Math.PI * 2);
       targetCtx.stroke();
 
-      targetCtx.strokeStyle = "rgba(230, 189, 121, 0.45)";
+      targetCtx.strokeStyle = "rgba(154, 107, 22, 0.45)";
       targetCtx.lineWidth = 1;
       targetCtx.beginPath();
-      targetCtx.arc(54, height / 2, 37, 0, Math.PI * 2);
+      targetCtx.arc(cx, cy, 37, 0, Math.PI * 2);
       targetCtx.stroke();
 
-      targetCtx.fillStyle = "#b84a39";
+      targetCtx.fillStyle = "#fffaf2";
       targetCtx.beginPath();
-      targetCtx.arc(54, height / 2, 25, 0, Math.PI * 2);
+      targetCtx.arc(cx, cy, 28, 0, Math.PI * 2);
       targetCtx.fill();
 
-      targetCtx.fillStyle = "#faf6f0";
-      targetCtx.font = '500 16px "Fraunces", Georgia, serif';
-      targetCtx.textAlign = "center";
-      targetCtx.textBaseline = "middle";
-      targetCtx.fillText("K · M", 54, height / 2 + 1);
+      if (allowImg && logoLoaded) {
+        const size = 40;
+        targetCtx.drawImage(logoImg, cx - size / 2, cy - size / 2, size, size);
+      } else {
+        targetCtx.fillStyle = "#8f6100";
+        targetCtx.font = '600 17px "Cormorant Garamond", Georgia, serif';
+        targetCtx.textAlign = "center";
+        targetCtx.textBaseline = "middle";
+        targetCtx.fillText("R · A", cx, cy + 1);
+      }
 
       targetCtx.textAlign = "left";
-      targetCtx.fillStyle = "#e6bd79";
-      targetCtx.font = '500 20px "Fraunces", Georgia, serif';
-      targetCtx.fillText("21 · 11 · 2027", 108, height / 2 - 10);
+      targetCtx.textBaseline = "middle";
+      targetCtx.fillStyle = "#8f6100";
+      targetCtx.font = '600 20px "Cormorant Garamond", Georgia, serif';
+      targetCtx.fillText(c.sealDateLabel || "19 – 20 · 02 · 2027", 108, cy - 10);
 
-      targetCtx.fillStyle = "rgba(250, 246, 240, 0.85)";
-      targetCtx.font = '600 11px "Plus Jakarta Sans", sans-serif';
-      targetCtx.fillText("UDAIPUR PALACE", 108, height / 2 + 14);
+      targetCtx.fillStyle = "#64564d";
+      targetCtx.font = '600 10.5px "Plus Jakarta Sans", sans-serif';
+      targetCtx.fillText(c.sealVenueLabel || "JAIPUR · RAJASTHAN", 108, cy + 14);
+    }
+
+    function samplePixels(useImg) {
+      const off = document.createElement("canvas");
+      off.width = cssW;
+      off.height = cssH;
+      const octx = off.getContext("2d");
+      drawCrispCrest(octx, cssW, cssH, useImg);
+      return octx.getImageData(0, 0, cssW, cssH).data;
     }
 
     function buildParticles() {
@@ -280,13 +333,14 @@
       canvas.height = cssH * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const off = document.createElement("canvas");
-      off.width = cssW;
-      off.height = cssH;
-      const octx = off.getContext("2d");
-      drawCrispCrest(octx, cssW, cssH);
+      let img;
+      try {
+        img = samplePixels(true);
+      } catch (_) {
+        // Fallback when opened directly via file:// where image pixels cannot be read back
+        img = samplePixels(false);
+      }
 
-      const img = octx.getImageData(0, 0, cssW, cssH).data;
       particles.length = 0;
       const step = 2;
       for (let y = 0; y < cssH; y += step) {
@@ -308,6 +362,7 @@
     }
 
     function scatter(cx, cy, power) {
+      if (!particles.length) return;
       activeDisintegration = true;
       particles.forEach((p) => {
         const dx = p.x - cx;
@@ -324,7 +379,7 @@
     function loop() {
       ctx.clearRect(0, 0, cssW, cssH);
       if (!activeDisintegration) {
-        drawCrispCrest(ctx, cssW, cssH);
+        drawCrispCrest(ctx, cssW, cssH, true);
       } else {
         let maxMotion = 0;
         for (let i = 0; i < particles.length; i++) {
@@ -362,145 +417,34 @@
     requestAnimationFrame(loop);
   }
 
-  /* ---------------- Effect #2: 3D Page Flythrough ---------------- */
-  function renderFlythroughStory() {
-    const stage = document.getElementById("flythrough-stage");
-    (cfg.storyChapters || []).forEach((ch) => {
-      const card = el("article", "fly-card");
-      card.appendChild(el("div", "fly-num", ch.num));
-      card.appendChild(el("div", "fly-era", ch.era));
-      card.appendChild(el("h3", "", ch.title));
-      card.appendChild(el("p", "", ch.text));
-      stage.appendChild(card);
-    });
-  }
-
-  function updateFlythroughDepth() {
-    const cards = document.querySelectorAll(".fly-card");
-    const vh = window.innerHeight || 800;
-    cards.forEach((card, idx) => {
-      const r = card.getBoundingClientRect();
-      const centerDist = (r.top + r.height / 2 - vh * 0.5) / vh;
-      const clamped = Math.max(-1, Math.min(1, centerDist));
-      const z = -Math.abs(clamped) * 95;
-      const rotX = clamped * -9;
-      const rotY = (idx - 1) * clamped * 5;
-      card.style.transform = `translateZ(${z.toFixed(1)}px) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
-    });
-  }
-
-  /* ---------------- Effect #3: Object Click Momentum Desk ---------------- */
-  function setupMomentumDesk() {
-    const desk = document.getElementById("momentum-desk");
-    const items = cfg.keepsakes || [];
-    const bodies = [];
-
-    items.forEach((item, idx) => {
-      const node = el("div", "keepsake-obj");
-      const icon = el("span", "keepsake-icon", item.icon);
-      icon.style.background = item.accent;
-      node.appendChild(icon);
-      node.appendChild(el("div", "keepsake-title", item.title));
-      node.appendChild(el("div", "keepsake-sub", item.subtitle));
-      desk.appendChild(node);
-
-      const deskW = Math.max(320, desk.clientWidth);
-      const startX = Math.min(deskW - 190, 26 + idx * Math.max(70, (deskW - 230) / 3));
-      const startY = idx % 2 === 0 ? 34 : 112;
-
-      const body = {
-        el: node,
-        x: Math.max(12, startX),
-        y: startY,
-        vx: 0,
-        vy: 0,
-        angle: (idx - 1.5) * 4,
-        va: 0,
-        dragging: false,
-        lastX: 0,
-        lastY: 0,
-        lastT: 0,
-      };
-      bodies.push(body);
-
-      node.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        body.dragging = true;
-        body.vx = 0;
-        body.vy = 0;
-        body.va = 0;
-        body.lastX = e.clientX;
-        body.lastY = e.clientY;
-        body.lastT = performance.now();
-        node.setPointerCapture(e.pointerId);
-        // Bring grabbed object on top
-        bodies.forEach((b) => (b.el.style.zIndex = "1"));
-        node.style.zIndex = "5";
-      });
-
-      node.addEventListener("pointermove", (e) => {
-        if (!body.dragging) return;
-        const now = performance.now();
-        const dt = Math.max(8, now - body.lastT);
-        const dx = e.clientX - body.lastX;
-        const dy = e.clientY - body.lastY;
-
-        body.x += dx;
-        body.y += dy;
-        body.vx = (dx / dt) * 16;
-        body.vy = (dy / dt) * 16;
-        body.va = dx * 0.14;
-
-        body.lastX = e.clientX;
-        body.lastY = e.clientY;
-        body.lastT = now;
-      });
-
-      const release = () => {
-        if (!body.dragging) return;
-        body.dragging = false;
-        // Give a little playful pop if merely clicked without dragging
-        if (Math.hypot(body.vx, body.vy) < 1.2) {
-          body.vx = (Math.random() - 0.5) * 14;
-          body.vy = -5 - Math.random() * 6;
-          body.va = (Math.random() - 0.5) * 5;
-        }
-      };
-      node.addEventListener("pointerup", release);
-      node.addEventListener("pointercancel", release);
-    });
-
-    function tick() {
-      const maxW = desk.clientWidth;
-      const maxH = desk.clientHeight;
-
-      bodies.forEach((b) => {
-        const w = b.el.offsetWidth || 176;
-        const h = b.el.offsetHeight || 110;
-
-        if (!b.dragging) {
-          b.x += b.vx;
-          b.y += b.vy;
-          b.angle += b.va;
-          b.vx *= 0.955;
-          b.vy *= 0.955;
-          b.va *= 0.94;
-
-          if (b.x < 8) { b.x = 8; b.vx = Math.abs(b.vx) * 0.72; }
-          if (b.x > maxW - w - 8) { b.x = Math.max(8, maxW - w - 8); b.vx = -Math.abs(b.vx) * 0.72; }
-          if (b.y < 8) { b.y = 8; b.vy = Math.abs(b.vy) * 0.72; }
-          if (b.y > maxH - h - 8) { b.y = Math.max(8, maxH - h - 8); b.vy = -Math.abs(b.vy) * 0.72; }
-        }
-
-        b.el.style.transform = `translate3d(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px, 0) rotate(${b.angle.toFixed(1)}deg)`;
-      });
-      requestAnimationFrame(tick);
-    }
-
-    requestAnimationFrame(tick);
-  }
-
   /* ---------------- Effect #5 (Genie Scroll) & Effect #6 (3D Flip Cards) + FX ---------------- */
+  const INFO_ICONS = {
+    calendar: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="8" cy="14" r="0.8" fill="currentColor"/><circle cx="12" cy="14" r="0.8" fill="currentColor"/><circle cx="16" cy="14" r="0.8" fill="currentColor"/><circle cx="8" cy="17.5" r="0.8" fill="currentColor"/><circle cx="12" cy="17.5" r="0.8" fill="currentColor"/></svg>',
+    clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>',
+    pin: '<svg viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-10.5a6 6 0 1 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/><ellipse cx="12" cy="21" rx="5" ry="1.2"/></svg>',
+  };
+
+  function createInfoColumn(iconSvg, primary, secondary) {
+    const col = el("div", "ev-info-col");
+    const iconWrap = el("span", "ev-info-icon");
+    iconWrap.setAttribute("aria-hidden", "true");
+    iconWrap.innerHTML = iconSvg;
+    col.appendChild(iconWrap);
+    col.appendChild(el("span", "ev-info-primary", primary || ""));
+    if (secondary) col.appendChild(el("span", "ev-info-secondary", secondary));
+    return col;
+  }
+
+  function createEventInfoStrip(ev) {
+    const strip = el("div", "ev-info-strip");
+    strip.appendChild(createInfoColumn(INFO_ICONS.calendar, ev.dayName || "", ev.dateLabel || ""));
+    strip.appendChild(el("div", "ev-info-sep"));
+    strip.appendChild(createInfoColumn(INFO_ICONS.clock, ev.timeLabel || "", ev.timeSub || "ONWARDS"));
+    strip.appendChild(el("div", "ev-info-sep"));
+    strip.appendChild(createInfoColumn(INFO_ICONS.pin, ev.venueName || ev.venue || "", ev.venueSub || ""));
+    return strip;
+  }
+
   function drawFlower(ctx, radius, color, centerColor) {
     const petals = 7;
     ctx.fillStyle = color;
@@ -677,126 +621,9 @@
     }
   }
 
-  function setupAfterSpotlightsFx(face, underCanvas, overCanvas) {
-    const uCtx = underCanvas.getContext("2d");
-    const oCtx = overCanvas.getContext("2d");
-    const colors = ["#39ff14", "#ff2bd6", "#00e5ff", "#e6bd79"];
-    const bits = Array.from({ length: 26 }, (_, i) => ({
-      rx: Math.random(),
-      ry: Math.random(),
-      vx: (Math.random() - 0.5) * 0.4,
-      vy: -(0.25 + Math.random() * 0.45),
-      size: 3 + Math.random() * 4,
-      rot: Math.random() * Math.PI,
-      color: colors[i % colors.length],
-    }));
-    let ratio = 0.5;
-    let target = 0.5;
-    let strobe = 0;
-    let visible = false;
-    let rafId = null;
-
-    function burstNeon(x, y, hex) {
-      for (let i = 0; i < 24; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const spd = 1.5 + Math.random() * 4.2;
-        bits.push({
-          px: x,
-          py: y,
-          vx: Math.cos(a) * spd,
-          vy: Math.sin(a) * spd,
-          size: 4 + Math.random() * 4,
-          rot: Math.random() * Math.PI,
-          color: i % 2 === 0 ? hex : colors[i % colors.length],
-          alpha: 1,
-          transient: true,
-        });
-      }
-      strobe = 1;
-    }
-
-    function beam(ox, tx, h, rgba, spread) {
-      const g = uCtx.createLinearGradient(ox, 0, tx, h);
-      g.addColorStop(0, rgba);
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      uCtx.fillStyle = g;
-      uCtx.beginPath();
-      uCtx.moveTo(ox - 16, 0);
-      uCtx.lineTo(ox + 16, 0);
-      uCtx.lineTo(tx + spread, h);
-      uCtx.lineTo(tx - spread, h);
-      uCtx.closePath();
-      uCtx.fill();
-    }
-
-    function loop() {
-      const r = face.getBoundingClientRect();
-      ratio += (target - ratio) * 0.09;
-      strobe = Math.max(0, strobe - 0.03);
-      const boost = 0.16 + strobe * 0.14;
-      uCtx.clearRect(0, 0, r.width, r.height);
-      beam(r.width * 0.18, r.width * (0.2 + ratio * 0.65), r.height, `rgba(255,43,214,${boost})`, r.width * 0.16);
-      beam(r.width * 0.55, r.width * (0.15 + ratio * 0.6), r.height, `rgba(0,229,255,${boost})`, r.width * 0.15);
-      beam(r.width * 0.88, r.width * (0.9 - ratio * 0.55), r.height, `rgba(57,255,20,${boost * 0.9})`, r.width * 0.14);
-
-      oCtx.clearRect(0, 0, r.width, r.height);
-      for (let i = bits.length - 1; i >= 0; i--) {
-        const b = bits[i];
-        if (b.px === undefined) { b.px = b.rx * r.width; b.py = b.ry * r.height; }
-        b.px += b.vx;
-        b.py += b.vy;
-        b.rot += 0.04;
-        if (b.transient) {
-          b.vx *= 0.96;
-          b.vy *= 0.96;
-          b.alpha -= 0.022;
-          if (b.alpha <= 0) { bits.splice(i, 1); continue; }
-        } else {
-          if (b.py < -10) { b.py = r.height + 8; b.px = Math.random() * r.width; }
-        }
-        oCtx.save();
-        oCtx.globalAlpha = b.transient ? b.alpha : 0.65;
-        oCtx.translate(b.px, b.py);
-        oCtx.rotate(b.rot);
-        oCtx.fillStyle = b.color;
-        oCtx.fillRect(-b.size / 2, -b.size / 2, b.size, b.size);
-        oCtx.restore();
-      }
-
-      if (visible || strobe > 0) rafId = requestAnimationFrame(loop);
-      else rafId = null;
-    }
-
-    face.addEventListener("pointermove", (e) => {
-      const r = face.getBoundingClientRect();
-      target = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
-    });
-
-    face.querySelectorAll(".neon-pill").forEach((pill) => {
-      const trigger = (e) => {
-        if (e) e.stopPropagation();
-        const fr = face.getBoundingClientRect();
-        const pr = pill.getBoundingClientRect();
-        burstNeon(pr.left - fr.left + pr.width / 2, pr.top - fr.top + pr.height / 2, pill.style.background);
-      };
-      pill.addEventListener("pointerenter", trigger);
-      pill.addEventListener("click", trigger);
-    });
-
-    if (typeof IntersectionObserver !== "undefined") {
-      new IntersectionObserver((en) => {
-        visible = en[0].isIntersecting;
-        if (visible && !rafId) rafId = requestAnimationFrame(loop);
-      }).observe(face);
-    } else {
-      visible = true;
-      rafId = requestAnimationFrame(loop);
-    }
-  }
-
-  function setupPherePetalsFx(face, canvas) {
+  function setupFloatingPetalsFx(face, canvas, palette) {
     const ctx = canvas.getContext("2d");
-    const colors = ["#8fb399", "#e2a9a3", "#f3c7d0", "#e5cbb0"];
+    const colors = palette || ["#8fb399", "#e2a9a3", "#f3c7d0", "#e5cbb0"];
     const petals = Array.from({ length: 22 }, (_, i) => ({
       rx: Math.random(),
       ry: Math.random(),
@@ -806,9 +633,28 @@
       rot: Math.random() * Math.PI * 2,
       color: colors[i % colors.length],
     }));
+    const bursts = [];
     let ptr = null;
     let visible = false;
     let rafId = null;
+
+    function spawnBurst(x, y, hex) {
+      for (let i = 0; i < 18; i++) {
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
+        const spd = 1.6 + Math.random() * 3.8;
+        bursts.push({
+          px: x,
+          py: y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd - 0.5,
+          size: 4 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2,
+          color: hex || colors[i % colors.length],
+          alpha: 1,
+        });
+      }
+      if (!rafId) rafId = requestAnimationFrame(loop);
+    }
 
     function loop() {
       const r = face.getBoundingClientRect();
@@ -843,9 +689,43 @@
         ctx.fill();
         ctx.restore();
       });
-      if (visible) rafId = requestAnimationFrame(loop);
+
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i];
+        b.px += b.vx;
+        b.py += b.vy;
+        b.vy += 0.09;
+        b.rot += 0.08;
+        b.alpha -= 0.018;
+        if (b.alpha <= 0) {
+          bursts.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = b.alpha;
+        ctx.translate(b.px, b.py);
+        ctx.rotate(b.rot);
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, b.size, b.size * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (visible || bursts.length > 0) rafId = requestAnimationFrame(loop);
       else rafId = null;
     }
+
+    face.querySelectorAll(".swatch-chip").forEach((chip) => {
+      const trigger = (e) => {
+        if (e && e.type === "click") e.stopPropagation();
+        const fr = face.getBoundingClientRect();
+        const cr = chip.getBoundingClientRect();
+        spawnBurst(cr.left - fr.left + 10, cr.top - fr.top + 10, chip.dataset.hex);
+      };
+      chip.addEventListener("pointerenter", trigger);
+      chip.addEventListener("click", trigger);
+    });
 
     face.addEventListener("pointermove", (e) => {
       const r = face.getBoundingClientRect();
@@ -867,7 +747,7 @@
   function setupReceptionFireworksFx(face, canvas) {
     const ctx = canvas.getContext("2d");
     const sparks = [];
-    const palette = ["#e6bd79", "#ffd27a", "#ffffff", "#e2a9a3", "#7fe3c8"];
+    const palette = ["#e6bd79", "#ffd27a", "#ffffff", "#e2a9a3", "#f6d8ae"];
     let rafId = null;
 
     function launch(x, y, rays) {
@@ -938,6 +818,32 @@
     });
   }
 
+  function renderPaletteGroups(groups, showNames) {
+    const wrap = el("div", "palette-groups");
+    groups.forEach((grp) => {
+      const row = el("div", showNames ? "palette-group detailed" : "palette-group");
+      row.appendChild(el("span", "palette-label", grp.label));
+      const dots = el("div", "palette-dots");
+      (grp.colors || []).forEach((sw) => {
+        const btn = el("button", "palette-dot-btn swatch-chip");
+        btn.type = "button";
+        btn.dataset.hex = sw.hex;
+        btn.title = sw.name;
+        btn.setAttribute("aria-label", `${grp.label}: ${sw.name}`);
+        const dot = el("span", "swatch-dot");
+        dot.style.background = sw.hex;
+        btn.appendChild(dot);
+        if (showNames) {
+          btn.appendChild(el("span", "", sw.name));
+        }
+        dots.appendChild(btn);
+      });
+      row.appendChild(dots);
+      wrap.appendChild(row);
+    });
+    return wrap;
+  }
+
   function renderFlipWeekendCards() {
     const grid = document.getElementById("flip-grid");
     (cfg.events || []).forEach((ev) => {
@@ -948,11 +854,13 @@
       // FRONT FACE
       const front = el("div", "flip-face flip-front");
       const fBody = el("div", "face-content");
-      fBody.appendChild(el("div", "ev-day", `${ev.day} · ${ev.venue}`));
       fBody.appendChild(el("h3", "ev-title", ev.title));
+      fBody.appendChild(createEventInfoStrip(ev));
       fBody.appendChild(el("p", "ev-teaser", ev.teaser));
 
-      if (ev.swatches && ev.theme === "haldi") {
+      if (ev.paletteGroups) {
+        fBody.appendChild(renderPaletteGroups(ev.paletteGroups, false));
+      } else if (ev.swatches && ev.theme === "haldi") {
         const swRow = el("div", "swatches-row");
         ev.swatches.forEach((sw) => {
           const chip = el("button", "swatch-chip");
@@ -965,18 +873,6 @@
           swRow.appendChild(chip);
         });
         fBody.appendChild(swRow);
-      }
-
-      if (ev.badges) {
-        const nr = el("div", "neon-row");
-        nr.style.marginTop = "14px";
-        ev.badges.forEach((b) => {
-          const pill = el("span", "neon-pill", b.label);
-          pill.style.background = b.bg;
-          pill.style.color = b.color;
-          nr.appendChild(pill);
-        });
-        fBody.appendChild(nr);
       }
 
       front.appendChild(fBody);
@@ -999,7 +895,9 @@
       bBody.appendChild(el("h3", "ev-title", ev.backHeadline));
       bBody.appendChild(el("p", "ev-teaser", ev.backNotes));
 
-      if (ev.swatches) {
+      if (ev.paletteGroups) {
+        bBody.appendChild(renderPaletteGroups(ev.paletteGroups, true));
+      } else if (ev.swatches) {
         const swRow = el("div", "swatches-row");
         ev.swatches.forEach((sw) => {
           const chip = el("span", "swatch-chip");
@@ -1040,9 +938,10 @@
 
       if (ev.theme === "haldi") setupHaldiCardFx(front, makeCanvas("over"));
       else if (ev.theme === "sangeet") setupSangeetConstellationFx(front, makeCanvas("under"));
-      else if (ev.theme === "after") setupAfterSpotlightsFx(front, makeCanvas("under"), makeCanvas("over"));
-      else if (ev.theme === "phere") setupPherePetalsFx(front, makeCanvas("over"));
+      else if (ev.theme === "feast") setupFloatingPetalsFx(front, makeCanvas("over"), ["#f9cdd9", "#f4a2ba", "#ee5d86", "#e5939b", "#de0e5e"]);
+      else if (ev.theme === "baraat") setupFloatingPetalsFx(front, makeCanvas("over"), ["#e2a9a3", "#d68791", "#f3c7d0", "#d4ab62"]);
       else if (ev.theme === "reception") setupReceptionFireworksFx(front, makeCanvas("over"));
+      else if (ev.theme === "phere") setupFloatingPetalsFx(front, makeCanvas("over"), ["#8fb399", "#e2a9a3", "#f3c7d0", "#e5cbb0"]);
     });
   }
 
@@ -1071,7 +970,9 @@
     const lbImg = document.getElementById("lb-img");
 
     function getRadius() {
-      return window.innerWidth < 600 ? 225 : 310;
+      const mobile = window.innerWidth < 600;
+      if (total >= 7) return mobile ? 265 : 345;
+      return mobile ? 225 : 310;
     }
 
     const slides = [];
@@ -1233,24 +1134,44 @@
       const selectedEvents = (cfg.events || []).filter((e) => selectedIds.includes(e.id));
 
       document.getElementById("brief-greeting").textContent = attending
-        ? `${name}'s Udaipur Brief`
+        ? `${name}'s Jaipur Brief`
         : `Warm Wishes from ${name}`;
 
       const routeBox = document.getElementById("brief-route");
       routeBox.innerHTML = "";
+      const venueMapUrl = mode.venueMapUrl || mode.mapUrl || (cfg.couple && cfg.couple.venueMapUrl) || "";
+      const venueMapLabel = mode.venueMapLabel || "The Palace By Park Jewels on Maps →";
       if (attending) {
         routeBox.appendChild(el("h4", "", "TAILORED ARRIVAL & TRANSFER"));
         routeBox.appendChild(el("p", "", `${mode.routeTitle || ""} — ${mode.routeDetail || ""}`));
-        if (mode.mapUrl) {
-          const a = el("a", "", "Open arrival route in Maps →");
-          a.href = mode.mapUrl;
+        if (mode.originMapUrl || venueMapUrl) {
+          const linksRow = el("div", "brief-links");
+          if (mode.originMapUrl) {
+            const originLink = el("a", "", mode.originMapLabel || "Arrival point on Maps →");
+            originLink.href = mode.originMapUrl;
+            originLink.target = "_blank";
+            originLink.rel = "noopener noreferrer";
+            linksRow.appendChild(originLink);
+          }
+          if (venueMapUrl) {
+            const venueLink = el("a", "", venueMapLabel);
+            venueLink.href = venueMapUrl;
+            venueLink.target = "_blank";
+            venueLink.rel = "noopener noreferrer";
+            linksRow.appendChild(venueLink);
+          }
+          routeBox.appendChild(linksRow);
+        }
+      } else {
+        routeBox.appendChild(el("h4", "", "CELEBRATION STATUS"));
+        routeBox.appendChild(el("p", "", "We'll keep you in our thoughts during the Jaipur celebrations and share highlights soon."));
+        if (venueMapUrl) {
+          const a = el("a", "", venueMapLabel);
+          a.href = venueMapUrl;
           a.target = "_blank";
           a.rel = "noopener noreferrer";
           routeBox.appendChild(a);
         }
-      } else {
-        routeBox.appendChild(el("h4", "", "CELEBRATION STATUS"));
-        routeBox.appendChild(el("p", "", "We'll send a livestream link for the Lakeside Phere so you can bless us from afar."));
       }
 
       const packBox = document.getElementById("brief-packing");
@@ -1258,14 +1179,31 @@
       packBox.appendChild(el("h4", "", attending ? "CURATED PACKING CHECKLIST" : "WEEKEND HIGHLIGHTS"));
       if (attending && selectedEvents.length > 0) {
         const ul = document.createElement("ul");
+        const hasReception = selectedIds.includes("reception");
+        const hasPheras = selectedIds.includes("pheras");
         selectedEvents.forEach((ev) => {
-          ul.appendChild(el("li", "", `${ev.title}: ${ev.packingTip}`));
+          if (ev.id === "reception" && hasPheras) {
+            ul.appendChild(el("li", "", `Reception & Pheras: ${ev.packingTip}`));
+          } else if (ev.id === "pheras" && hasReception) {
+            return;
+          } else {
+            const shortTitle = ev.id === "sajjangoth" ? "Sajjan Goth" : ev.title;
+            ul.appendChild(el("li", "", `${shortTitle}: ${ev.packingTip}`));
+          }
         });
         packBox.appendChild(ul);
       } else if (attending) {
         packBox.appendChild(el("p", "", "Select at least one celebration on the left to build your packing list."));
       } else {
-        packBox.appendChild(el("p", "", "Our digital photo album will unlock right after November 23, 2027."));
+        packBox.appendChild(el("p", "", `Our digital photo album will unlock right after ${cfg.albumUnlockDate || "March 15, 2027"}.`));
+      }
+
+      const specialBox = document.getElementById("brief-special");
+      if (specialBox) {
+        specialBox.innerHTML = "";
+        const sp = cfg.specialArrangements || {};
+        specialBox.appendChild(el("h4", "", sp.title || "SPECIAL ARRANGEMENTS"));
+        specialBox.appendChild(el("p", "", sp.text || "Dinner will be served before sunset, in accordance with Jain traditions."));
       }
 
       const passBox = document.getElementById("brief-pass");
@@ -1296,11 +1234,11 @@
       syncCanvasSize(box, canvas);
       const ctx = canvas.getContext("2d");
 
-      const stars = Array.from({ length: 130 }, () => ({
+      const stars = Array.from({ length: 120 }, () => ({
         x: (Math.random() - 0.5) * 2,
         y: (Math.random() - 0.5) * 2,
         z: Math.random(),
-        color: Math.random() > 0.35 ? "#e6bd79" : "#ffffff",
+        color: Math.random() > 0.35 ? "#b88428" : "#c66b79",
       }));
 
       let speed = 0.055;
@@ -1311,10 +1249,9 @@
         const r = box.getBoundingClientRect();
         const cx = r.width / 2;
         const cy = r.height / 2;
-        ctx.fillStyle = "rgba(7, 25, 26, 0.32)";
+        ctx.fillStyle = "rgba(250, 243, 232, 0.34)";
         ctx.fillRect(0, 0, r.width, r.height);
 
-        // Decelerate smoothly after the initial warp punch
         if (frames > 60) speed = Math.max(0.004, speed * 0.96);
 
         stars.forEach((s) => {
@@ -1348,8 +1285,9 @@
     const form = document.getElementById("rsvp-form");
     const msgEl = document.getElementById("rsvp-msg");
     const doneEl = document.getElementById("rsvp-done");
+    const submitBtn = document.getElementById("rsvp-submit");
 
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       msgEl.textContent = "";
       const name = nameInput.value.trim();
@@ -1367,14 +1305,52 @@
 
       const attending = attendInput.value === "yes";
       const party = guestsSel.value;
-      const evCount = eventsRoot.querySelectorAll(".event-chip.active").length;
+      const selectedChips = Array.from(eventsRoot.querySelectorAll(".event-chip.active"));
+      const evCount = selectedChips.length;
+      const selectedEventNames = selectedChips.map((chip) => chip.textContent.trim());
+
+      const payload = {
+        timestamp: new Date().toISOString(),
+        name,
+        countryCode: cc.value,
+        phone,
+        attending: attending ? "Yes" : "No",
+        guests: attending ? Number(party) : 0,
+        arrivalMode: attending ? arrivalSel.options[arrivalSel.selectedIndex].text : "",
+        events: attending ? selectedEventNames.join(", ") : "",
+        song: attending ? songInput.value.trim() : "",
+      };
+
+      try {
+        localStorage.setItem("ra_wedding_rsvp", JSON.stringify(payload));
+      } catch (_) {}
+
+      if (cfg.rsvpWebhookUrl) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "SAVING RSVP...";
+        try {
+          await fetch(cfg.rsvpWebhookUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload),
+          });
+        } catch (err) {
+          msgEl.textContent = "Could not reach the RSVP sheet right now. Please try again.";
+          submitBtn.disabled = false;
+          submitBtn.textContent = "CONFIRM MY SEAT";
+          return;
+        }
+        submitBtn.disabled = false;
+        submitBtn.textContent = "CONFIRM MY SEAT";
+      }
 
       form.style.display = "none";
       doneEl.classList.add("show");
       document.getElementById("done-title").textContent = attending ? `Welcome aboard, ${name}!` : `Thank you, ${name}`;
       document.getElementById("done-summary").textContent = attending
         ? `Your Palace Pass for ${party} ${Number(party) === 1 ? "guest" : "guests"} (${evCount} celebrations) is locked in.`
-        : "Your warm wishes have been saved for Kabir & Meera.";
+        : "Your warm wishes have been saved for Rohit & Akshita.";
 
       runHyperspaceTunnel();
     });
@@ -1385,7 +1361,7 @@
     });
   }
 
-  /* ---------------- Scroll Coordinator & Ambient Sound ---------------- */
+  /* ---------------- Scroll Coordinator & Website Audio ---------------- */
   function setupScrollCoordinator() {
     const progressEl = document.getElementById("dock-progress");
     const links = Array.from(document.querySelectorAll("#dock-links a"));
@@ -1404,7 +1380,6 @@
       });
       links.forEach((a) => a.classList.toggle("active", a.dataset.section === activeId));
 
-      updateFlythroughDepth();
       updateGenieScroll();
     }
 
@@ -1417,19 +1392,84 @@
     const btn = document.getElementById("sound");
     const icon = document.getElementById("sound-icon");
     let playing = false;
-    let audioCtx = null;
-    let timer = null;
-    const notes = [293.66, 329.63, 392.0, 440.0, 523.25, 587.33];
-    let idx = 0;
 
     function updateIcon() {
       btn.classList.toggle("active", playing);
       btn.classList.toggle("waiting", !playing);
       btn.setAttribute("aria-pressed", String(playing));
+      btn.setAttribute("aria-label", playing ? "Pause music" : "Play music");
+      btn.title = playing ? "Pause wedding music" : "Play wedding music";
       icon.innerHTML = playing
         ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>'
         : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line>';
     }
+
+    if (cfg.audioSrc) {
+      const audio = new Audio(encodeURI(cfg.audioSrc));
+      audio.loop = true;
+      audio.preload = "auto";
+      audio.volume = 0.78;
+      let userPaused = false;
+      let autoStartBound = false;
+
+      const tryPlay = async () => {
+        if (userPaused) return false;
+        try {
+          await audio.play();
+          playing = true;
+          updateIcon();
+          return true;
+        } catch (_) {
+          playing = false;
+          updateIcon();
+          return false;
+        }
+      };
+
+      const onFirstGesture = async (e) => {
+        if (e.target && e.target.closest && e.target.closest("#sound")) return;
+        await tryPlay();
+      };
+
+      audio.addEventListener("play", () => {
+        playing = true;
+        updateIcon();
+      });
+      audio.addEventListener("pause", () => {
+        playing = false;
+        updateIcon();
+      });
+
+      btn.addEventListener("click", async () => {
+        if (!playing) {
+          userPaused = false;
+          await tryPlay();
+        } else {
+          userPaused = true;
+          audio.pause();
+          playing = false;
+          updateIcon();
+        }
+      });
+
+      if (cfg.audioAutoPlay) {
+        // Attempt autoplay immediately; if browser blocks unmuted autoplay, start on first user gesture
+        tryPlay().then((started) => {
+          if (!started && !userPaused && !autoStartBound) {
+            autoStartBound = true;
+            document.addEventListener("pointerdown", onFirstGesture, { once: true });
+            document.addEventListener("keydown", onFirstGesture, { once: true });
+          }
+        });
+      }
+      return;
+    }
+
+    // Fallback Web Audio chime only when no audioSrc is configured
+    let audioCtx = null;
+    let timer = null;
+    const notes = [293.66, 329.63, 392.0, 440.0, 523.25, 587.33];
+    let idx = 0;
 
     function chime() {
       if (!audioCtx || audioCtx.state !== "running") return;
@@ -1472,8 +1512,6 @@
   setupClipPathScrollReveals();
   setupLiquidPortal();
   setupDisintegrationSeal();
-  renderFlythroughStory();
-  setupMomentumDesk();
   renderFlipWeekendCards();
   setupCylinderCarousel();
   setupAgenticRsvpAndConcierge();
