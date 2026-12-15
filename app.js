@@ -1636,7 +1636,11 @@
 
       const treeBox = el("div", "ft-tree");
       const rootCount = (tree.roots || []).length;
-      const rootsUl = el("ul", `ft-roots ft-roots-${rootCount}`);
+      const leafCount = (tree.roots || []).reduce((acc, r) => {
+        const count = (n) => (n.children && n.children.length ? n.children.reduce((s, c) => s + count(c), 0) : 1);
+        return acc + count(r);
+      }, 0);
+      const rootsUl = el("ul", `ft-roots ft-roots-${rootCount}${leafCount <= 5 ? " ft-compact" : ""}`);
       (tree.roots || []).forEach((r) => {
         rootsUl.appendChild(renderFamilyNode(r, nodeCtx, null, true));
       });
