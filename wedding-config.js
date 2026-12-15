@@ -24,7 +24,7 @@ window.WEDDING_CONFIG = {
   audioSrc: "website audio.mpeg",
   audioAutoPlay: true,
   // Paste your deployed Google Apps Script Web App URL here to send RSVPs directly to Google Sheets:
-  rsvpWebhookUrl: "",
+  rsvpWebhookUrl: "https://script.google.com/macros/s/AKfycbxYPKAQYZHzTx75wikWlZ_fbbVPpcasPSAJVzCIOrMf_Tsy-CwEimnCWd-uKxzZhA__/exec",
   rsvpNotifyEmail: "hmadhukar1967@gmail.com",
   albumUnlockDate: "March 15, 2027",
   specialArrangements: {
@@ -37,6 +37,7 @@ window.WEDDING_CONFIG = {
     { id: "weekend", label: "Celebrations" },
     { id: "gallery", label: "Gallery" },
     { id: "concierge", label: "RSVP" },
+    { id: "compliments", label: "Compliments" },
   ],
 
   events: [
@@ -116,6 +117,9 @@ window.WEDDING_CONFIG = {
         { name: "Wine", hex: "#7c223c" },
         { name: "Plum", hex: "#502870" },
         { name: "Gold", hex: "#b8872f" },
+        { name: "Silver", hex: "#c0c5ce" },
+        { name: "White", hex: "#ffffff" },
+        { name: "Black", hex: "#141414" },
       ],
     },
     {
@@ -192,13 +196,13 @@ window.WEDDING_CONFIG = {
       teaser: "An evening of heartfelt toasts, glowing lights, and joyful celebration across the garden lawns.",
       moodTag: "Evening Formal",
       backHeadline: "Royal Festive & Evening Elegance",
-      backNotes: "Structured gowns, embroidered sarees, bandhgalas, and tailored suits with warm layers for the cool open-air lawn evening.",
+      backNotes: "Bandhgalas, sherwanis, sarees, and lehengas with warm layers for the cool open-air lawn evening.",
       packingTip: "Royal festive attire & warm layers for the late-night celebrations.",
       swatches: [
-        { name: "Rosewood", hex: "#8e3a4b" },
-        { name: "Champagne", hex: "#e6c999" },
-        { name: "Copper", hex: "#a8643a" },
-        { name: "Midnight", hex: "#283956" },
+        { name: "Ivory", hex: "#f5efe6" },
+        { name: "Rose", hex: "#d68791" },
+        { name: "Sage", hex: "#8fb399" },
+        { name: "Gold", hex: "#c89b44" },
       ],
     },
     {
@@ -233,8 +237,8 @@ window.WEDDING_CONFIG = {
     { src: "assets/gallery-3.jpg", fullSrc: "assets/gallery-3.jpg", caption: "Sunlit Smiles" },
     { src: "assets/gallery-4.jpg", fullSrc: "assets/gallery-4.jpg", caption: "Together Always" },
     { src: "assets/gallery-5.jpg", fullSrc: "assets/gallery-5.jpg", caption: "Coffee & Laughs" },
-    { src: "assets/gallery-6.jpg", fullSrc: "assets/gallery-6.jpg", caption: "Family Moments" },
-    { src: "assets/gallery-7.jpg", fullSrc: "assets/gallery-7.jpg", caption: "Celebration Night" },
+    { src: "assets/gallery-6.jpg?v=2", fullSrc: "assets/gallery-6.jpg?v=2", caption: "Family Moments" },
+    { src: "assets/gallery-7.jpg?v=2", fullSrc: "assets/gallery-7.jpg?v=2", caption: "Celebration Night" },
     { src: "assets/gallery-8.jpg", fullSrc: "assets/gallery-8.jpg", caption: "Blooms & Joy" },
   ],
 
@@ -265,4 +269,124 @@ window.WEDDING_CONFIG = {
       venueMapUrl: "https://www.google.com/maps/place/The+palace+by+park+jewels/data=!4m2!3m1!1s0x396c4bb29828c253:0x4257d705247c4bd0?sa=X&ved=1t:242&ictx=111",
     },
   },
+
+  // Add optional `img: "assets/family/name.jpg"` to any node to display their portrait photo.
+  familyTrees: [
+    {
+      id: "santosh-saroj",
+      label: "Santosh & Saroj",
+      roots: [
+        {
+          name: "Santosh - Saroj",
+          img: "",
+          children: [
+            { name: "Sundeep - Swati", img: "" },
+            { name: "Vikash - Smita", img: "" },
+            {
+              name: "Sankalp - Vertika",
+              img: "",
+              children: [
+                { name: "Aagam", img: "" },
+                { name: "Suri", img: "" },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "manoj-basant-hemant-rakesh",
+      label: "Manoj, Basant, Hemant & Rakesh",
+      roots: [
+        {
+          name: "Manoj - Rashmi",
+          img: "",
+          children: [
+            { name: "Arihant - Divya", img: "" },
+            {
+              name: "Rishabh - Chandini",
+              img: "",
+              children: [
+                { name: "Sohum", img: "" },
+                { name: "Humisha", img: "" },
+              ],
+            },
+          ],
+        },
+        {
+          name: "Basant - Deepshikha",
+          img: "",
+          children: [
+            { name: "Siddarth - Ayushi", img: "" },
+            { name: "Samyak - Sara", img: "" },
+          ],
+        },
+        {
+          name: "Hemant - Kumud",
+          img: "",
+          children: [
+            { name: "Rishi", img: "" },
+          ],
+        },
+        {
+          name: "Rakesh - Renu",
+          img: "",
+          children: [
+            { name: "Tarun - Ruchika", img: "" },
+            { name: "Rahul - Nitika", img: "" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "ashok",
+      label: "Ashok",
+      roots: [
+        {
+          name: "Ashok",
+          img: "",
+          children: [
+            { name: "Ronak - Payal", img: "" },
+            {
+              name: "Anurag - Shivani",
+              img: "",
+              children: [
+                { name: "Aryan", img: "" },
+              ],
+            },
+            {
+              name: "Rahul - Pooja",
+              img: "",
+              children: [
+                { name: "Adi", img: "" },
+                { name: "Tia", img: "" },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "ashish-anil",
+      label: "Ashish & Anil",
+      roots: [
+        {
+          name: "Ashish - Ruby",
+          img: "",
+          children: [
+            { name: "Sachit", img: "" },
+            { name: "Addesh", img: "" },
+          ],
+        },
+        {
+          name: "Anil - Aarti",
+          img: "",
+          children: [
+            { name: "Siddhant", img: "" },
+            { name: "Viren", img: "" },
+          ],
+        },
+      ],
+    },
+  ],
 };

@@ -858,23 +858,6 @@
       fBody.appendChild(createEventInfoStrip(ev));
       fBody.appendChild(el("p", "ev-teaser", ev.teaser));
 
-      if (ev.paletteGroups) {
-        fBody.appendChild(renderPaletteGroups(ev.paletteGroups, false));
-      } else if (ev.swatches && ev.theme === "haldi") {
-        const swRow = el("div", "swatches-row");
-        ev.swatches.forEach((sw) => {
-          const chip = el("button", "swatch-chip");
-          chip.type = "button";
-          chip.dataset.hex = sw.hex;
-          const dot = el("span", "swatch-dot");
-          dot.style.background = sw.hex;
-          chip.appendChild(dot);
-          chip.appendChild(el("span", "", sw.name));
-          swRow.appendChild(chip);
-        });
-        fBody.appendChild(swRow);
-      }
-
       front.appendChild(fBody);
 
       const fCtrl = el("div", "ev-controls");
@@ -977,8 +960,8 @@
 
     function getRadius() {
       const mobile = window.innerWidth < 600;
-      if (total >= 7) return mobile ? 265 : 345;
-      return mobile ? 225 : 310;
+      if (total >= 7) return mobile ? 305 : 410;
+      return mobile ? 255 : 350;
     }
 
     const slides = [];
@@ -987,6 +970,13 @@
       const img = document.createElement("img");
       img.src = photo.src;
       img.alt = photo.caption || "";
+      const markLandscape = () => {
+        if (img.naturalWidth > img.naturalHeight) {
+          slide.classList.add("is-landscape");
+        }
+      };
+      if (img.complete && img.naturalWidth) markLandscape();
+      else img.addEventListener("load", markLandscape);
       slide.appendChild(img);
       slide.appendChild(el("span", "cyl-caption", photo.caption || ""));
       slide.addEventListener("click", () => {
@@ -1211,20 +1201,6 @@
         specialBox.appendChild(el("h4", "", sp.title || "SPECIAL ARRANGEMENTS"));
         specialBox.appendChild(el("p", "", sp.text || "Dinner will be served before sunset, in accordance with Jain traditions."));
       }
-
-      const passBox = document.getElementById("brief-pass");
-      passBox.innerHTML = "";
-      passBox.appendChild(el("h4", "", "LIVE PASS PREVIEW"));
-      const songNote = songInput.value.trim() ? ` · DJ Queue: "${songInput.value.trim()}"` : "";
-      passBox.appendChild(
-        el(
-          "p",
-          "",
-          attending
-            ? `Pass for ${party} ${Number(party) === 1 ? "guest" : "guests"} · ${selectedEvents.length} events selected${songNote}`
-            : "Virtual Blessing Card ready to send."
-        )
-      );
     }
 
     [nameInput, guestsSel, arrivalSel, songInput].forEach((node) => {
@@ -1367,6 +1343,383 @@
     });
   }
 
+  /* ---------------- Chapter IV: Best Compliments (Family Tree) ---------------- */
+  function getNodeMonogram(name) {
+    const parts = String(name || "")
+      .split(/\s*[-–&]\s*/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (parts.length >= 2) {
+      return `${parts[0][0] || ""}&${parts[1][0] || ""}`.toUpperCase();
+    }
+    return (parts[0] ? parts[0].slice(0, 2) : "RJ").toUpperCase();
+  }
+
+  function renderFamilyNode(node, state, parentId, isRoot) {
+    const nodeId = `ftn-${state.counter++}`;
+    const li = el("li", "ft-branch");
+    const card = el("div", isRoot ? "ft-node is-root" : "ft-node");
+    card.dataset.nodeId = nodeId;
+    if (parentId) card.dataset.parentId = parentId;
+    card.tabIndex = 0;
+
+    const avatar = el("div", "ft-avatar");
+    if (node.img) {
+      const img = document.createElement("img");
+      img.src = node.img;
+      img.alt = node.name || "";
+      img.loading = "lazy";
+      avatar.appendChild(img);
+    } else {
+      avatar.classList.add("is-monogram");
+      avatar.appendChild(el("span", "ft-monogram", getNodeMonogram(node.name)));
+    }
+    card.appendChild(avatar);
+
+    const parts = String(node.name || "")
+      .split(/\s*[-–]\s*/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const label = el("div", "ft-name");
+    if (parts.length >= 2) {
+      label.appendChild(el("span", "ft-person", parts[0]));
+      label.appendChild(el("span", "ft-amp", "&"));
+      label.appendChild(el("span", "ft-person", parts.slice(1).join(" ")));
+    } else {
+      label.appendChild(el("span", "ft-person", node.name || ""));
+    }
+    card.appendChild(label);
+
+    li.appendChild(card);
+
+    if (Array.isArray(node.children) && node.children.length > 0) {
+      const ul = el("ul", "ft-children");
+      node.children.forEach((child) => {
+        ul.appendChild(renderFamilyNode(child, state, nodeId, false));
+      });
+      li.appendChild(ul);
+    }
+    return li;
+  }
+
+  function drawTreeConnectors(panel) {
+    const canvas = panel.querySelector(".ft-tree-canvas");
+    const svg = panel.querySelector(".ft-svg-lines");
+    if (!canvas || !svg) return;
+
+    const cRect = canvas.getBoundingClientRect();
+    if (cRect.width < 10 || cRect.height < 10) return;
+
+    svg.setAttribute("viewBox", `0 0 ${cRect.width} ${cRect.height}`);
+    svg.innerHTML = "";
+    const ns = "http://www.w3.org/2000/svg";
+
+    const nodes = Array.from(canvas.querySelectorAll(".ft-node"));
+    const byId = {};
+    nodes.forEach((n) => {
+      const r = n.getBoundingClientRect();
+      byId[n.dataset.nodeId] = {
+        el: n,
+        cx: r.left - cRect.left + r.width / 2,
+        top: r.top - cRect.top,
+        bottom: r.bottom - cRect.top,
+      };
+    });
+
+    // Shared heritage canopy arch for multi-root trees on the same horizontal row
+    const roots = Array.from(canvas.querySelectorAll(".ft-roots > .ft-branch > .ft-node"));
+    if (roots.length > 1) {
+      const rootBoxes = roots.map((r) => byId[r.dataset.nodeId]).filter(Boolean);
+      const sameRow = rootBoxes.every((b) => Math.abs(b.top - rootBoxes[0].top) < 14);
+      if (sameRow && rootBoxes.length >= 2) {
+        const canopyY = Math.max(4, rootBoxes[0].top - 16);
+        const firstX = rootBoxes[0].cx;
+        const lastX = rootBoxes[rootBoxes.length - 1].cx;
+        const arch = document.createElementNS(ns, "path");
+        arch.setAttribute("class", "ft-branch-path is-canopy");
+        arch.setAttribute("d", `M ${firstX.toFixed(1)} ${canopyY.toFixed(1)} L ${lastX.toFixed(1)} ${canopyY.toFixed(1)}`);
+        svg.appendChild(arch);
+
+        rootBoxes.forEach((b) => {
+          const stem = document.createElementNS(ns, "path");
+          stem.setAttribute("class", "ft-branch-path is-canopy");
+          stem.setAttribute("d", `M ${b.cx.toFixed(1)} ${canopyY.toFixed(1)} L ${b.cx.toFixed(1)} ${(b.top - 9).toFixed(1)}`);
+          svg.appendChild(stem);
+        });
+      }
+    }
+
+    // Sweeping Bezier branches from every parent to each child
+    nodes.forEach((n) => {
+      const pid = n.dataset.parentId;
+      if (!pid || !byId[pid]) return;
+      const p = byId[pid];
+      const c = byId[n.dataset.nodeId];
+      const x1 = p.cx;
+      const y1 = p.bottom;
+      const x2 = c.cx;
+      const y2 = c.top - (n.classList.contains("is-root") ? 9 : 0);
+      const midY = y1 + (y2 - y1) * 0.54;
+
+      const path = document.createElementNS(ns, "path");
+      path.setAttribute("class", "ft-branch-path");
+      path.dataset.parent = pid;
+      path.dataset.child = n.dataset.nodeId;
+      path.setAttribute(
+        "d",
+        `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${midY.toFixed(1)}, ${x2.toFixed(1)} ${midY.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`
+      );
+      svg.appendChild(path);
+
+      const budTop = document.createElementNS(ns, "circle");
+      budTop.setAttribute("class", "ft-branch-bud");
+      budTop.dataset.parent = pid;
+      budTop.dataset.child = n.dataset.nodeId;
+      budTop.setAttribute("cx", x1.toFixed(1));
+      budTop.setAttribute("cy", y1.toFixed(1));
+      budTop.setAttribute("r", "3");
+      svg.appendChild(budTop);
+
+      const budBot = document.createElementNS(ns, "circle");
+      budBot.setAttribute("class", "ft-branch-bud");
+      budBot.dataset.parent = pid;
+      budBot.dataset.child = n.dataset.nodeId;
+      budBot.setAttribute("cx", x2.toFixed(1));
+      budBot.setAttribute("cy", y2.toFixed(1));
+      budBot.setAttribute("r", "3");
+      svg.appendChild(budBot);
+    });
+  }
+
+  function setupTreeLineageHighlight(panel) {
+    const clearHighlight = () => {
+      panel.querySelectorAll(".ft-node.is-active-node").forEach((n) => n.classList.remove("is-active-node"));
+      panel.querySelectorAll(".is-lit").forEach((el) => el.classList.remove("is-lit"));
+    };
+
+    const highlightNode = (nodeEl) => {
+      clearHighlight();
+      const targetId = nodeEl.dataset.nodeId;
+      const related = new Set([targetId]);
+
+      // Walk ancestors
+      let cur = nodeEl;
+      while (cur && cur.dataset.parentId) {
+        related.add(cur.dataset.parentId);
+        cur = panel.querySelector(`.ft-node[data-node-id="${cur.dataset.parentId}"]`);
+      }
+      // Walk descendants
+      const queue = [targetId];
+      while (queue.length) {
+        const pid = queue.shift();
+        panel.querySelectorAll(`.ft-node[data-parent-id="${pid}"]`).forEach((ch) => {
+          related.add(ch.dataset.nodeId);
+          queue.push(ch.dataset.nodeId);
+        });
+      }
+
+      related.forEach((id) => {
+        const n = panel.querySelector(`.ft-node[data-node-id="${id}"]`);
+        if (n) n.classList.add("is-active-node");
+      });
+
+      panel.querySelectorAll(".ft-branch-path[data-parent], .ft-branch-bud[data-parent]").forEach((el) => {
+        if (related.has(el.dataset.parent) && related.has(el.dataset.child)) {
+          el.classList.add("is-lit");
+        }
+      });
+    };
+
+    panel.querySelectorAll(".ft-node").forEach((n) => {
+      n.addEventListener("pointerenter", () => highlightNode(n));
+      n.addEventListener("focus", () => highlightNode(n));
+      n.addEventListener("pointerleave", clearHighlight);
+      n.addEventListener("blur", clearHighlight);
+    });
+  }
+
+  function renderBestCompliments() {
+    const root = document.getElementById("compliments-wrap");
+    if (!root) return;
+    const trees = cfg.familyTrees || [];
+    if (!trees.length) return;
+
+    const tabs = el("div", "ft-tabs");
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", "Family branches");
+
+    const deck = el("div", "ft-deck");
+    const viewport = el("div", "ft-viewport");
+    const track = el("div", "ft-track");
+    const controls = el("div", "ft-deck-controls");
+    const prevBtn = el("button", "ft-nav-btn", "← Prev Family");
+    prevBtn.type = "button";
+    const nextBtn = el("button", "ft-nav-btn", "Next Family →");
+    nextBtn.type = "button";
+    const dotsWrap = el("div", "ft-dots");
+
+    const panels = [];
+    const tabBtns = [];
+    const dotBtns = [];
+    const nodeCtx = { counter: 1, parentId: null, isRoot: true };
+    let activeIdx = 0;
+
+    function syncHeight() {
+      const activePanel = panels[activeIdx];
+      if (activePanel) {
+        viewport.style.height = `${activePanel.offsetHeight}px`;
+      }
+    }
+
+    function goToSlide(nextIdx) {
+      activeIdx = ((nextIdx % trees.length) + trees.length) % trees.length;
+      viewport.scrollLeft = 0;
+      track.style.transform = `translate3d(-${activeIdx * 100}%, 0, 0)`;
+
+      tabBtns.forEach((b, i) => {
+        const match = i === activeIdx;
+        b.classList.toggle("active", match);
+        b.setAttribute("aria-selected", String(match));
+      });
+      dotBtns.forEach((d, i) => {
+        d.classList.toggle("active", i === activeIdx);
+        d.setAttribute("aria-pressed", String(i === activeIdx));
+      });
+
+      drawTreeConnectors(panels[activeIdx]);
+      syncHeight();
+    }
+
+    trees.forEach((tree, idx) => {
+      const btn = el("button", idx === 0 ? "ft-tab active" : "ft-tab", tree.label);
+      btn.type = "button";
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(idx === 0));
+      btn.addEventListener("click", () => goToSlide(idx));
+      tabs.appendChild(btn);
+      tabBtns.push(btn);
+
+      const dot = el("button", idx === 0 ? "ft-dot active" : "ft-dot");
+      dot.type = "button";
+      dot.setAttribute("aria-label", `Show ${tree.label} family tree`);
+      dot.setAttribute("aria-pressed", String(idx === 0));
+      dot.addEventListener("click", () => goToSlide(idx));
+      dotsWrap.appendChild(dot);
+      dotBtns.push(dot);
+
+      const panel = el("article", "ft-panel");
+      panel.dataset.tree = tree.id;
+
+      const head = el("div", "ft-panel-head");
+      head.appendChild(el("span", "ft-panel-kicker", `FAMILY TREE ${idx + 1} OF ${trees.length} · WITH WARM BLESSINGS FROM`));
+      head.appendChild(el("h3", "ft-panel-title", tree.label));
+      panel.appendChild(head);
+
+      const canvas = el("div", "ft-tree-canvas");
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "ft-svg-lines");
+      svg.setAttribute("aria-hidden", "true");
+      canvas.appendChild(svg);
+
+      const treeBox = el("div", "ft-tree");
+      const rootCount = (tree.roots || []).length;
+      const rootsUl = el("ul", `ft-roots ft-roots-${rootCount}`);
+      (tree.roots || []).forEach((r) => {
+        rootsUl.appendChild(renderFamilyNode(r, nodeCtx, null, true));
+      });
+      treeBox.appendChild(rootsUl);
+      canvas.appendChild(treeBox);
+      panel.appendChild(canvas);
+
+      setupTreeLineageHighlight(panel);
+      track.appendChild(panel);
+      panels.push(panel);
+    });
+
+    prevBtn.addEventListener("click", () => goToSlide(activeIdx - 1));
+    nextBtn.addEventListener("click", () => goToSlide(activeIdx + 1));
+
+    // Touch & pointer left/right swipe on deck viewport
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let dx = 0;
+    let axis = null;
+
+    viewport.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button, a")) return;
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      dx = 0;
+      axis = null;
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const curDx = e.clientX - startX;
+      const curDy = e.clientY - startY;
+      if (!axis) {
+        if (Math.abs(curDx) < 8 && Math.abs(curDy) < 8) return;
+        if (Math.abs(curDy) > Math.abs(curDx)) {
+          dragging = false;
+          return;
+        }
+        axis = "x";
+        viewport.classList.add("is-dragging");
+      }
+      dx = curDx;
+      const w = viewport.clientWidth || 1;
+      const pctOffset = (dx / w) * 100;
+      track.style.transform = `translate3d(calc(-${activeIdx * 100}% + ${pctOffset.toFixed(2)}%), 0, 0)`;
+    });
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      viewport.classList.remove("is-dragging");
+      if (axis === "x") {
+        if (dx < -45) goToSlide(activeIdx + 1);
+        else if (dx > 45) goToSlide(activeIdx - 1);
+        else goToSlide(activeIdx);
+      }
+      axis = null;
+      dx = 0;
+    };
+
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+
+    viewport.tabIndex = 0;
+    viewport.setAttribute("aria-label", "Swipeable family tree carousel");
+    viewport.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") goToSlide(activeIdx - 1);
+      else if (e.key === "ArrowRight") goToSlide(activeIdx + 1);
+    });
+
+    viewport.appendChild(track);
+    deck.appendChild(viewport);
+
+    controls.appendChild(prevBtn);
+    controls.appendChild(dotsWrap);
+    controls.appendChild(nextBtn);
+
+    root.appendChild(tabs);
+    root.appendChild(deck);
+    root.appendChild(controls);
+    root.appendChild(el("p", "ft-swipe-hint", "Swipe left or right, or use arrows to explore each family branch"));
+
+    const redrawAll = () => {
+      panels.forEach(drawTreeConnectors);
+      syncHeight();
+    };
+    requestAnimationFrame(redrawAll);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(redrawAll);
+    }
+    window.addEventListener("resize", redrawAll, { passive: true });
+  }
+
   /* ---------------- Scroll Coordinator & Website Audio ---------------- */
   function setupScrollCoordinator() {
     const progressEl = document.getElementById("dock-progress");
@@ -1394,120 +1747,45 @@
     window.addEventListener("resize", onScroll, { passive: true });
   }
 
-  function setupSoundToggle() {
-    const btn = document.getElementById("sound");
-    const icon = document.getElementById("sound-icon");
-    let playing = false;
+  function setupBackgroundAudio() {
+    if (!cfg.audioSrc || cfg.audioAutoPlay === false) return;
 
-    function updateIcon() {
-      btn.classList.toggle("active", playing);
-      btn.classList.toggle("waiting", !playing);
-      btn.setAttribute("aria-pressed", String(playing));
-      btn.setAttribute("aria-label", playing ? "Pause music" : "Play music");
-      btn.title = playing ? "Pause wedding music" : "Play wedding music";
-      icon.innerHTML = playing
-        ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>'
-        : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line>';
-    }
+    const audio = new Audio(encodeURI(cfg.audioSrc));
+    audio.loop = true;
+    audio.preload = "auto";
+    audio.volume = 0.78;
+    let gestureBound = false;
 
-    if (cfg.audioSrc) {
-      const audio = new Audio(encodeURI(cfg.audioSrc));
-      audio.loop = true;
-      audio.preload = "auto";
-      audio.volume = 0.78;
-      let userPaused = false;
-      let autoStartBound = false;
-
-      const tryPlay = async () => {
-        if (userPaused) return false;
-        try {
-          await audio.play();
-          playing = true;
-          updateIcon();
-          return true;
-        } catch (_) {
-          playing = false;
-          updateIcon();
-          return false;
-        }
-      };
-
-      const onFirstGesture = async (e) => {
-        if (e.target && e.target.closest && e.target.closest("#sound")) return;
-        await tryPlay();
-      };
-
-      audio.addEventListener("play", () => {
-        playing = true;
-        updateIcon();
+    const unbindGestures = () => {
+      if (!gestureBound) return;
+      gestureBound = false;
+      ["pointerdown", "touchend", "click", "keydown"].forEach((evt) => {
+        document.removeEventListener(evt, tryPlay);
       });
-      audio.addEventListener("pause", () => {
-        playing = false;
-        updateIcon();
-      });
+    };
 
-      btn.addEventListener("click", async () => {
-        if (!playing) {
-          userPaused = false;
-          await tryPlay();
-        } else {
-          userPaused = true;
-          audio.pause();
-          playing = false;
-          updateIcon();
-        }
-      });
-
-      if (cfg.audioAutoPlay) {
-        // Attempt autoplay immediately; if browser blocks unmuted autoplay, start on first user gesture
-        tryPlay().then((started) => {
-          if (!started && !userPaused && !autoStartBound) {
-            autoStartBound = true;
-            document.addEventListener("pointerdown", onFirstGesture, { once: true });
-            document.addEventListener("keydown", onFirstGesture, { once: true });
-          }
-        });
+    const tryPlay = async () => {
+      try {
+        await audio.play();
+        unbindGestures();
+        return true;
+      } catch (_) {
+        return false;
       }
-      return;
-    }
+    };
 
-    // Fallback Web Audio chime only when no audioSrc is configured
-    let audioCtx = null;
-    let timer = null;
-    const notes = [293.66, 329.63, 392.0, 440.0, 523.25, 587.33];
-    let idx = 0;
+    const bindGestures = () => {
+      if (gestureBound) return;
+      gestureBound = true;
+      ["pointerdown", "touchend", "click", "keydown"].forEach((evt) => {
+        document.addEventListener(evt, tryPlay);
+      });
+    };
 
-    function chime() {
-      if (!audioCtx || audioCtx.state !== "running") return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(notes[(idx++ * 2) % notes.length], now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.04, now + 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 2.3);
-    }
+    audio.addEventListener("play", unbindGestures);
 
-    btn.addEventListener("click", async () => {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!playing) {
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === "suspended") await audioCtx.resume();
-        playing = true;
-        chime();
-        timer = setInterval(chime, 1900);
-      } else {
-        playing = false;
-        clearInterval(timer);
-        if (audioCtx && audioCtx.state === "running") await audioCtx.suspend();
-      }
-      updateIcon();
+    tryPlay().then((started) => {
+      if (!started) bindGestures();
     });
   }
 
@@ -1521,6 +1799,7 @@
   renderFlipWeekendCards();
   setupCylinderCarousel();
   setupAgenticRsvpAndConcierge();
+  renderBestCompliments();
   setupScrollCoordinator();
-  setupSoundToggle();
+  setupBackgroundAudio();
 })();
