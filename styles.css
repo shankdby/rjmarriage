@@ -962,10 +962,10 @@ canvas.fx.over { z-index: 4; }
 
 /* ---------------- Effect #9: 3D Cylinder Carousel ---------------- */
 .cylinder-stage {
-  max-width: 1080px;
-  height: 360px;
+  max-width: 1200px;
+  height: 420px;
   margin: 0 auto;
-  perspective: 1280px;
+  perspective: 1450px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -981,7 +981,7 @@ canvas.fx.over { z-index: 4; }
 .cylinder-ring {
   position: relative;
   width: 2px;
-  height: 280px;
+  height: 330px;
   transform-style: preserve-3d;
   will-change: transform;
 }
@@ -990,52 +990,56 @@ canvas.fx.over { z-index: 4; }
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 206px;
-  height: 274px;
-  margin-left: -103px;
-  margin-top: -137px;
-  background: #ffffff;
-  padding: 9px 9px 32px;
-  border-radius: 10px;
-  border: 1px solid rgba(154, 107, 22, 0.24);
-  box-shadow: 0 18px 40px rgba(43, 33, 28, 0.16);
+  width: 242px;
+  height: 322px;
+  margin-left: -121px;
+  margin-top: -161px;
+  background: #fffefb;
+  padding: 8px 8px 34px;
+  border-radius: 8px;
+  border: 2px solid #9e721e;
+  box-shadow:
+    inset 0 0 0 1px rgba(158, 114, 30, 0.5),
+    0 20px 44px rgba(43, 33, 28, 0.18);
   backface-visibility: visible;
   cursor: pointer;
 }
 
 .cyl-slide.is-landscape {
-  width: 284px;
-  height: 214px;
-  margin-left: -142px;
-  margin-top: -107px;
+  width: 334px;
+  height: 248px;
+  margin-left: -167px;
+  margin-top: -124px;
 }
 
 .cyl-slide img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: #fbf7f0;
-  border-radius: 4px;
+  background: #fffdf9;
+  border: 1px solid rgba(158, 114, 30, 0.45);
+  filter: contrast(1.03) saturate(1.03);
+  border-radius: 3px;
   display: block;
   pointer-events: none;
 }
 
 @media (max-width: 600px) {
   .cylinder-stage {
-    height: 310px;
+    height: 350px;
   }
   .cyl-slide {
-    width: 170px;
-    height: 226px;
-    margin-left: -85px;
-    margin-top: -113px;
-    padding: 7px 7px 28px;
+    width: 190px;
+    height: 254px;
+    margin-left: -95px;
+    margin-top: -127px;
+    padding: 7px 7px 30px;
   }
   .cyl-slide.is-landscape {
-    width: 220px;
-    height: 170px;
-    margin-left: -110px;
-    margin-top: -85px;
+    width: 248px;
+    height: 190px;
+    margin-left: -124px;
+    margin-top: -95px;
   }
 }
 
@@ -1045,9 +1049,9 @@ canvas.fx.over { z-index: 4; }
   margin-top: 6px;
   font-family: "Cormorant Garamond", Georgia, serif;
   font-style: italic;
-  font-weight: 600;
-  font-size: 14px;
-  color: var(--ink);
+  font-weight: 700;
+  font-size: 15px;
+  color: #6b1d2f;
 }
 
 .cylinder-controls {

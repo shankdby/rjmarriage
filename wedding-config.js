@@ -237,8 +237,8 @@ window.WEDDING_CONFIG = {
     { src: "assets/gallery-3.jpg", fullSrc: "assets/gallery-3.jpg", caption: "Sunlit Smiles" },
     { src: "assets/gallery-4.jpg", fullSrc: "assets/gallery-4.jpg", caption: "Together Always" },
     { src: "assets/gallery-5.jpg", fullSrc: "assets/gallery-5.jpg", caption: "Coffee & Laughs" },
-    { src: "assets/gallery-6.jpg?v=2", fullSrc: "assets/gallery-6.jpg?v=2", caption: "Family Moments" },
-    { src: "assets/gallery-7.jpg?v=2", fullSrc: "assets/gallery-7.jpg?v=2", caption: "Celebration Night" },
+    { src: "assets/gallery-6.jpg?v=3", fullSrc: "assets/gallery-6.jpg?v=3", caption: "Family Moments" },
+    { src: "assets/gallery-7.jpg?v=3", fullSrc: "assets/gallery-7.jpg?v=3", caption: "Celebration Night" },
     { src: "assets/gallery-8.jpg", fullSrc: "assets/gallery-8.jpg", caption: "Blooms & Joy" },
   ],
 

@@ -960,8 +960,8 @@
 
     function getRadius() {
       const mobile = window.innerWidth < 600;
-      if (total >= 7) return mobile ? 305 : 410;
-      return mobile ? 255 : 350;
+      if (total >= 7) return mobile ? 335 : 485;
+      return mobile ? 275 : 400;
     }
 
     const slides = [];
