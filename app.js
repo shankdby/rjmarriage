@@ -1268,6 +1268,11 @@
     const msgEl = document.getElementById("rsvp-msg");
     const doneEl = document.getElementById("rsvp-done");
     const submitBtn = document.getElementById("rsvp-submit");
+    let currentRsvpId = "";
+    const createRsvpId = () =>
+      window.crypto && typeof window.crypto.randomUUID === "function"
+        ? window.crypto.randomUUID()
+        : `rsvp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1285,6 +1290,11 @@
         return;
       }
 
+      if (!currentRsvpId) {
+        currentRsvpId = createRsvpId();
+      }
+      const isUpdate = submitBtn.dataset.editing === "true";
+
       const attending = attendInput.value === "yes";
       const party = guestsSel.value;
       const selectedChips = Array.from(eventsRoot.querySelectorAll(".event-chip.active"));
@@ -1292,6 +1302,7 @@
       const selectedEventNames = selectedChips.map((chip) => chip.textContent.trim());
 
       const payload = {
+        rsvpId: currentRsvpId,
         timestamp: new Date().toISOString(),
         name,
         countryCode: cc.value,
@@ -1307,9 +1318,10 @@
         localStorage.setItem("ra_wedding_rsvp", JSON.stringify(payload));
       } catch (_) {}
 
+      const idleLabel = isUpdate ? "UPDATE MY RSVP" : "CONFIRM MY SEAT";
       if (cfg.rsvpWebhookUrl) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "SAVING RSVP...";
+        submitBtn.textContent = isUpdate ? "UPDATING RSVP..." : "SAVING RSVP...";
         try {
           await fetch(cfg.rsvpWebhookUrl, {
             method: "POST",
@@ -1320,18 +1332,18 @@
         } catch (err) {
           msgEl.textContent = "Could not reach the RSVP sheet right now. Please try again.";
           submitBtn.disabled = false;
-          submitBtn.textContent = "CONFIRM MY SEAT";
+          submitBtn.textContent = idleLabel;
           return;
         }
         submitBtn.disabled = false;
-        submitBtn.textContent = "CONFIRM MY SEAT";
+        submitBtn.textContent = idleLabel;
       }
 
       form.style.display = "none";
       doneEl.classList.add("show");
       document.getElementById("done-title").textContent = attending ? `Welcome aboard, ${name}!` : `Thank you, ${name}`;
       document.getElementById("done-summary").textContent = attending
-        ? `Your Palace Pass for ${party} ${Number(party) === 1 ? "guest" : "guests"} (${evCount} celebrations) is locked in.`
+        ? `Your Palace Pass for ${party} ${Number(party) === 1 ? "guest" : "guests"} (${evCount} celebrations) is ${isUpdate ? "updated" : "locked in"}.`
         : "Your warm wishes have been saved for Rohit & Akshita.";
 
       runHyperspaceTunnel();
@@ -1340,6 +1352,8 @@
     document.getElementById("rsvp-reset").addEventListener("click", () => {
       doneEl.classList.remove("show");
       form.style.display = "block";
+      submitBtn.dataset.editing = "true";
+      submitBtn.textContent = "UPDATE MY RSVP";
     });
   }
 
