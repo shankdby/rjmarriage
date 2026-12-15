@@ -278,16 +278,16 @@ window.WEDDING_CONFIG = {
       roots: [
         {
           name: "Santosh - Saroj",
-          img: "",
+          img: "assets/family/santosh-saroj.jpg",
           children: [
-            { name: "Sundeep - Swati", img: "" },
-            { name: "Vikash - Smita", img: "" },
+            { name: "Sundeep - Swati", img: "assets/family/sundeep-swati.jpg" },
+            { name: "Vikash - Smita", img: "assets/family/vikash-smita.jpg" },
             {
               name: "Sankalp - Vertika",
-              img: "",
+              img: "assets/family/sankalp-vertika.jpg",
               children: [
-                { name: "Aagam", img: "" },
-                { name: "Suri", img: "" },
+                { name: "Aagam", img: "assets/family/aagam.jpg" },
+                { name: "Suri", img: "assets/family/suri.jpg" },
               ],
             },
           ],
@@ -295,45 +295,38 @@ window.WEDDING_CONFIG = {
       ],
     },
     {
-      id: "manoj-basant-hemant-rakesh",
-      label: "Manoj, Basant, Hemant & Rakesh",
+      id: "manoj-basant-rakesh",
+      label: "Manoj, Basant & Rakesh",
       roots: [
         {
           name: "Manoj - Rashmi",
-          img: "",
+          img: "assets/family/manoj-rashmi.jpg",
           children: [
-            { name: "Arihant - Divya", img: "" },
+            { name: "Arihant - Divya", img: "assets/family/arihant-divya.jpg" },
             {
               name: "Rishabh - Chandini",
-              img: "",
+              img: "assets/family/rishabh-chandini.jpg",
               children: [
-                { name: "Sohum", img: "" },
-                { name: "Humisha", img: "" },
+                { name: "Sohum", img: "assets/family/sohum.jpg" },
+                { name: "Humisha", img: "assets/family/humisha.jpg" },
               ],
             },
           ],
         },
         {
           name: "Basant - Deepshikha",
-          img: "",
+          img: "assets/family/basant-deepshikha.jpg",
           children: [
-            { name: "Siddarth - Ayushi", img: "" },
-            { name: "Samyak - Sara", img: "" },
-          ],
-        },
-        {
-          name: "Hemant - Kumud",
-          img: "",
-          children: [
-            { name: "Rishi", img: "" },
+            { name: "Siddarth - Ayushi", img: "assets/family/siddarth-ayushi.jpg" },
+            { name: "Samyak - Sara", img: "assets/family/samyak-sara.jpg" },
           ],
         },
         {
           name: "Rakesh - Renu",
-          img: "",
+          img: "assets/family/rakesh-renu.jpg",
           children: [
-            { name: "Tarun - Ruchika", img: "" },
-            { name: "Rahul - Nitika", img: "" },
+            { name: "Tarun - Ruchika", img: "assets/family/tarun-ruchika.jpg" },
+            { name: "Rahul - Nitika", img: "assets/family/rahul-nitika.jpg" },
           ],
         },
       ],
@@ -344,22 +337,22 @@ window.WEDDING_CONFIG = {
       roots: [
         {
           name: "Ashok",
-          img: "",
+          img: "assets/family/ashok.jpg",
           children: [
-            { name: "Ronak - Payal", img: "" },
+            { name: "Ronak - Payal", img: "assets/family/ronak-payal.jpg" },
             {
               name: "Anurag - Shivani",
-              img: "",
+              img: "assets/family/anurag-shivani.jpg",
               children: [
-                { name: "Aryan", img: "" },
+                { name: "Aryan", img: "assets/family/aryan.jpg" },
               ],
             },
             {
               name: "Rahul - Pooja",
-              img: "",
+              img: "assets/family/rahul-pooja.jpg",
               children: [
-                { name: "Adi", img: "" },
-                { name: "Tia", img: "" },
+                { name: "Adi", img: "assets/family/adi.jpg" },
+                { name: "Tia", img: "assets/family/tia.jpg" },
               ],
             },
           ],
@@ -367,23 +360,30 @@ window.WEDDING_CONFIG = {
       ],
     },
     {
-      id: "ashish-anil",
-      label: "Ashish & Anil",
+      id: "hemant-ashish-anil",
+      label: "Hemant, Ashish & Anil",
       roots: [
         {
-          name: "Ashish - Ruby",
-          img: "",
+          name: "Hemant - Kumud",
+          img: "assets/family/hemant-kumud.jpg",
           children: [
-            { name: "Sachit", img: "" },
-            { name: "Addesh", img: "" },
+            { name: "Rishi", img: "assets/family/rishi.jpg" },
+          ],
+        },
+        {
+          name: "Ashish - Ruby",
+          img: "assets/family/ashish-ruby.jpg",
+          children: [
+            { name: "Sachit", img: "assets/family/sachit.jpg" },
+            { name: "Addesh", img: "assets/family/addesh.jpg" },
           ],
         },
         {
           name: "Anil - Aarti",
-          img: "",
+          img: "assets/family/anil-aarti.jpg",
           children: [
-            { name: "Siddhant", img: "" },
-            { name: "Viren", img: "" },
+            { name: "Siddhant", img: "assets/family/siddhant.jpg" },
+            { name: "Viren", img: "assets/family/viren.jpg" },
           ],
         },
       ],

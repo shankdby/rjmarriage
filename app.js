@@ -1372,37 +1372,45 @@
   function renderFamilyNode(node, state, parentId, isRoot) {
     const nodeId = `ftn-${state.counter++}`;
     const li = el("li", "ft-branch");
-    const card = el("div", isRoot ? "ft-node is-root" : "ft-node");
-    card.dataset.nodeId = nodeId;
-    if (parentId) card.dataset.parentId = parentId;
-    card.tabIndex = 0;
-
-    const avatar = el("div", "ft-avatar");
-    if (node.img) {
-      const img = document.createElement("img");
-      img.src = node.img;
-      img.alt = node.name || "";
-      img.loading = "lazy";
-      avatar.appendChild(img);
-    } else {
-      avatar.classList.add("is-monogram");
-      avatar.appendChild(el("span", "ft-monogram", getNodeMonogram(node.name)));
-    }
-    card.appendChild(avatar);
-
     const parts = String(node.name || "")
       .split(/\s*[-–]\s*/)
       .map((s) => s.trim())
       .filter(Boolean);
-    const label = el("div", "ft-name");
-    if (parts.length >= 2) {
-      label.appendChild(el("span", "ft-person", parts[0]));
-      label.appendChild(el("span", "ft-amp", "&"));
-      label.appendChild(el("span", "ft-person", parts.slice(1).join(" ")));
+    const isCouple = parts.length >= 2;
+    const displayName = isCouple ? `${parts[0]} – ${parts.slice(1).join(" ")}` : (node.name || "");
+
+    const card = el("div", `ft-node ${isCouple ? "is-couple" : "is-single"}${isRoot ? " is-root" : ""}`);
+    card.dataset.nodeId = nodeId;
+    if (parentId) card.dataset.parentId = parentId;
+    card.tabIndex = 0;
+
+    const frame = el("div", "ft-frame");
+    if (node.img) {
+      const img = document.createElement("img");
+      img.src = node.img;
+      img.alt = displayName;
+      frame.appendChild(img);
     } else {
-      label.appendChild(el("span", "ft-person", node.name || ""));
+      const mono = el("div", "ft-monogram-box");
+      mono.appendChild(el("span", "ft-monogram", getNodeMonogram(node.name)));
+      frame.appendChild(mono);
     }
-    card.appendChild(label);
+    card.appendChild(frame);
+    card.appendChild(el("div", "ft-name-pill", displayName));
+
+    if (node.img) {
+      card.addEventListener("click", (e) => {
+        if (state.wasDragged && state.wasDragged()) return;
+        e.stopPropagation();
+        const lightbox = document.getElementById("lightbox");
+        const lbImg = document.getElementById("lb-img");
+        if (lightbox && lbImg) {
+          lbImg.src = node.img;
+          lbImg.alt = displayName;
+          lightbox.classList.add("open");
+        }
+      });
+    }
 
     li.appendChild(card);
 
@@ -1431,39 +1439,31 @@
     const nodes = Array.from(canvas.querySelectorAll(".ft-node"));
     const byId = {};
     nodes.forEach((n) => {
-      const r = n.getBoundingClientRect();
+      const nr = n.getBoundingClientRect();
+      const frame = n.querySelector(".ft-frame");
+      const fr = frame ? frame.getBoundingClientRect() : nr;
       byId[n.dataset.nodeId] = {
         el: n,
-        cx: r.left - cRect.left + r.width / 2,
-        top: r.top - cRect.top,
-        bottom: r.bottom - cRect.top,
+        cx: fr.left - cRect.left + fr.width / 2,
+        top: fr.top - cRect.top - 4,
+        bottom: nr.bottom - cRect.top,
       };
     });
 
-    // Shared heritage canopy arch for multi-root trees on the same horizontal row
-    const roots = Array.from(canvas.querySelectorAll(".ft-roots > .ft-branch > .ft-node"));
-    if (roots.length > 1) {
-      const rootBoxes = roots.map((r) => byId[r.dataset.nodeId]).filter(Boolean);
-      const sameRow = rootBoxes.every((b) => Math.abs(b.top - rootBoxes[0].top) < 14);
-      if (sameRow && rootBoxes.length >= 2) {
-        const canopyY = Math.max(4, rootBoxes[0].top - 16);
-        const firstX = rootBoxes[0].cx;
-        const lastX = rootBoxes[rootBoxes.length - 1].cx;
-        const arch = document.createElementNS(ns, "path");
-        arch.setAttribute("class", "ft-branch-path is-canopy");
-        arch.setAttribute("d", `M ${firstX.toFixed(1)} ${canopyY.toFixed(1)} L ${lastX.toFixed(1)} ${canopyY.toFixed(1)}`);
-        svg.appendChild(arch);
+    const addDiamond = (cx, cy, pid, cid) => {
+      const rect = document.createElementNS(ns, "rect");
+      rect.setAttribute("class", "ft-branch-bud");
+      rect.dataset.parent = pid;
+      rect.dataset.child = cid;
+      rect.setAttribute("x", (cx - 3.2).toFixed(1));
+      rect.setAttribute("y", (cy - 3.2).toFixed(1));
+      rect.setAttribute("width", "6.4");
+      rect.setAttribute("height", "6.4");
+      rect.setAttribute("transform", `rotate(45 ${cx.toFixed(1)} ${cy.toFixed(1)})`);
+      svg.appendChild(rect);
+    };
 
-        rootBoxes.forEach((b) => {
-          const stem = document.createElementNS(ns, "path");
-          stem.setAttribute("class", "ft-branch-path is-canopy");
-          stem.setAttribute("d", `M ${b.cx.toFixed(1)} ${canopyY.toFixed(1)} L ${b.cx.toFixed(1)} ${(b.top - 9).toFixed(1)}`);
-          svg.appendChild(stem);
-        });
-      }
-    }
-
-    // Sweeping Bezier branches from every parent to each child
+    // Architectural gold branch lines matching Slides 13-16
     nodes.forEach((n) => {
       const pid = n.dataset.parentId;
       if (!pid || !byId[pid]) return;
@@ -1472,8 +1472,8 @@
       const x1 = p.cx;
       const y1 = p.bottom;
       const x2 = c.cx;
-      const y2 = c.top - (n.classList.contains("is-root") ? 9 : 0);
-      const midY = y1 + (y2 - y1) * 0.54;
+      const y2 = c.top;
+      const midY = y1 + (y2 - y1) * 0.5;
 
       const path = document.createElementNS(ns, "path");
       path.setAttribute("class", "ft-branch-path");
@@ -1481,27 +1481,11 @@
       path.dataset.child = n.dataset.nodeId;
       path.setAttribute(
         "d",
-        `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${midY.toFixed(1)}, ${x2.toFixed(1)} ${midY.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`
+        `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x1.toFixed(1)} ${midY.toFixed(1)} L ${x2.toFixed(1)} ${midY.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`
       );
       svg.appendChild(path);
 
-      const budTop = document.createElementNS(ns, "circle");
-      budTop.setAttribute("class", "ft-branch-bud");
-      budTop.dataset.parent = pid;
-      budTop.dataset.child = n.dataset.nodeId;
-      budTop.setAttribute("cx", x1.toFixed(1));
-      budTop.setAttribute("cy", y1.toFixed(1));
-      budTop.setAttribute("r", "3");
-      svg.appendChild(budTop);
-
-      const budBot = document.createElementNS(ns, "circle");
-      budBot.setAttribute("class", "ft-branch-bud");
-      budBot.dataset.parent = pid;
-      budBot.dataset.child = n.dataset.nodeId;
-      budBot.setAttribute("cx", x2.toFixed(1));
-      budBot.setAttribute("cy", y2.toFixed(1));
-      budBot.setAttribute("r", "3");
-      svg.appendChild(budBot);
+      addDiamond(x1, y1, pid, n.dataset.nodeId);
     });
   }
 
@@ -1575,13 +1559,14 @@
     const panels = [];
     const tabBtns = [];
     const dotBtns = [];
-    const nodeCtx = { counter: 1, parentId: null, isRoot: true };
+    let wasDragged = false;
+    const nodeCtx = { counter: 1, wasDragged: () => wasDragged };
     let activeIdx = 0;
 
     function syncHeight() {
       const activePanel = panels[activeIdx];
       if (activePanel) {
-        viewport.style.height = `${activePanel.offsetHeight}px`;
+        viewport.style.height = `${Math.ceil(activePanel.getBoundingClientRect().height)}px`;
       }
     }
 
@@ -1602,6 +1587,10 @@
 
       drawTreeConnectors(panels[activeIdx]);
       syncHeight();
+      requestAnimationFrame(() => {
+        drawTreeConnectors(panels[activeIdx]);
+        syncHeight();
+      });
     }
 
     trees.forEach((tree, idx) => {
@@ -1625,8 +1614,18 @@
       panel.dataset.tree = tree.id;
 
       const head = el("div", "ft-panel-head");
-      head.appendChild(el("span", "ft-panel-kicker", `FAMILY TREE ${idx + 1} OF ${trees.length} · WITH WARM BLESSINGS FROM`));
-      head.appendChild(el("h3", "ft-panel-title", tree.label));
+      const crest = el("div", "ft-panel-crest");
+      crest.setAttribute("aria-hidden", "true");
+      crest.innerHTML = '<svg viewBox="0 0 28 18"><path d="M14 2 L17 9 L24 5 L20 14 L8 14 L4 5 L11 9 Z" fill="#7d1f35"/><path d="M14 2 L17 9 L14 14 L11 9 Z" fill="#b88428"/><line x1="6" y1="16.5" x2="22" y2="16.5" stroke="#a97d2c" stroke-width="1.2"/></svg>';
+      head.appendChild(crest);
+
+      const titleRow = el("div", "ft-panel-title-row");
+      titleRow.appendChild(el("span", "ft-title-line"));
+      titleRow.appendChild(el("h3", "ft-panel-title", "Our Family"));
+      titleRow.appendChild(el("span", "ft-title-line"));
+      head.appendChild(titleRow);
+
+      head.appendChild(el("span", "ft-panel-kicker", `${tree.label.toUpperCase()} · ${idx + 1} OF ${trees.length}`));
       panel.appendChild(head);
 
       const canvas = el("div", "ft-tree-canvas");
@@ -1663,6 +1662,7 @@
     viewport.addEventListener("pointerdown", (e) => {
       if (e.target.closest("button, a")) return;
       dragging = true;
+      wasDragged = false;
       startX = e.clientX;
       startY = e.clientY;
       dx = 0;
@@ -1680,6 +1680,7 @@
           return;
         }
         axis = "x";
+        wasDragged = true;
         viewport.classList.add("is-dragging");
       }
       dx = curDx;
@@ -1727,6 +1728,26 @@
       panels.forEach(drawTreeConnectors);
       syncHeight();
     };
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver((entries) => {
+        entries.forEach((entry) => {
+          const panel = entry.target;
+          drawTreeConnectors(panel);
+          if (panels[activeIdx] === panel) syncHeight();
+        });
+      });
+      panels.forEach((p) => ro.observe(p));
+    }
+    panels.forEach((p) => {
+      p.querySelectorAll("img").forEach((img) => {
+        if (!img.complete) {
+          img.addEventListener("load", () => {
+            drawTreeConnectors(p);
+            if (panels[activeIdx] === p) syncHeight();
+          }, { once: true });
+        }
+      });
+    });
     requestAnimationFrame(redrawAll);
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(redrawAll);
@@ -1770,10 +1791,11 @@
     audio.volume = 0.78;
     let gestureBound = false;
 
+    const gestureEvents = ["pointerdown", "touchstart", "touchend", "mousedown", "click", "keydown"];
     const unbindGestures = () => {
       if (!gestureBound) return;
       gestureBound = false;
-      ["pointerdown", "touchend", "click", "keydown"].forEach((evt) => {
+      gestureEvents.forEach((evt) => {
         document.removeEventListener(evt, tryPlay);
       });
     };
@@ -1791,7 +1813,7 @@
     const bindGestures = () => {
       if (gestureBound) return;
       gestureBound = true;
-      ["pointerdown", "touchend", "click", "keydown"].forEach((evt) => {
+      gestureEvents.forEach((evt) => {
         document.addEventListener(evt, tryPlay);
       });
     };
