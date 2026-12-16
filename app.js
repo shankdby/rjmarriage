@@ -1790,8 +1790,6 @@
     const existing = document.getElementById("bg-audio");
     const gate = document.getElementById("invite-gate");
     const gateBtn = document.getElementById("gate-enter-btn");
-    const toggleBtn = document.getElementById("audio-toggle");
-    const toggleLabel = document.getElementById("audio-toggle-label");
 
     const dismissGate = () => {
       if (!gate) return;
@@ -1815,9 +1813,11 @@
       }
     }
 
-    if (!cfg.audioSrc) {
-      if (existing) existing.pause();
-      if (toggleBtn) toggleBtn.style.display = "none";
+    if (!cfg.audioSrc || cfg.audioAutoPlay === false) {
+      if (existing) {
+        existing.pause();
+        existing.removeAttribute("autoplay");
+      }
       dismissGate();
       return;
     }
@@ -1829,49 +1829,9 @@
     }
     audio.loop = true;
     audio.preload = "auto";
-    audio.autoplay = cfg.audioAutoPlay !== false;
+    audio.autoplay = true;
     audio.playsInline = true;
     audio.volume = 0.78;
-
-    const updateAudioButton = () => {
-      if (!toggleBtn) return;
-      const isPlaying = !audio.paused && !audio.muted;
-      toggleBtn.classList.toggle("is-playing", isPlaying);
-      toggleBtn.setAttribute("aria-pressed", String(isPlaying));
-      if (toggleLabel) {
-        toggleLabel.textContent = isPlaying ? "Music On" : "Music Off";
-      }
-    };
-
-    if (toggleBtn) {
-      toggleBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (audio.paused || audio.muted) {
-          audio.muted = false;
-          const p = audio.play();
-          if (p && typeof p.then === "function") {
-            p.then(updateAudioButton).catch(updateAudioButton);
-          }
-        } else {
-          audio.pause();
-        }
-        updateAudioButton();
-      });
-    }
-
-    audio.addEventListener("play", updateAudioButton);
-    audio.addEventListener("pause", updateAudioButton);
-    audio.addEventListener("volumechange", updateAudioButton);
-
-    if (cfg.audioAutoPlay === false) {
-      if (existing) {
-        existing.pause();
-        existing.removeAttribute("autoplay");
-      }
-      dismissGate();
-      updateAudioButton();
-      return;
-    }
 
     if (gate && audio.paused) {
       document.body.classList.add("gate-open");
@@ -1894,7 +1854,6 @@
       if (!audio.paused) {
         unbindGestures();
         dismissGate();
-        updateAudioButton();
         return Promise.resolve(true);
       }
       try {
@@ -1903,19 +1862,13 @@
           return playResult.then(() => {
             unbindGestures();
             dismissGate();
-            updateAudioButton();
             return true;
-          }).catch(() => {
-            updateAudioButton();
-            return false;
-          });
+          }).catch(() => false);
         }
         unbindGestures();
         dismissGate();
-        updateAudioButton();
         return Promise.resolve(true);
       } catch (_) {
-        updateAudioButton();
         return Promise.resolve(false);
       }
     };
@@ -1943,15 +1896,12 @@
         if (p && typeof p.then === "function") {
           p.then(() => {
             unbindGestures();
-            updateAudioButton();
           }).catch(() => {
-            updateAudioButton();
             dismissGate();
             bindGestures();
           });
         }
         dismissGate();
-        updateAudioButton();
       };
       gate.addEventListener("click", handleGateEnter);
       if (gateBtn) {
@@ -1963,13 +1913,11 @@
     audio.addEventListener("play", () => {
       unbindGestures();
       dismissGate();
-      updateAudioButton();
     });
 
     const retryIfPaused = () => {
       if (!audio.paused) {
         dismissGate();
-        updateAudioButton();
         return;
       }
       startAudioNow().then((started) => {
