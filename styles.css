@@ -97,6 +97,206 @@ a {
   object-fit: contain;
 }
 
+.audio-toggle {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 253, 249, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(154, 107, 22, 0.34);
+  color: var(--ink);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(43, 33, 28, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.audio-toggle:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(43, 33, 28, 0.12);
+}
+
+.audio-toggle.is-playing {
+  border-color: var(--brass);
+  color: var(--brass);
+}
+
+.audio-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.audio-bars span {
+  display: block;
+  width: 2px;
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: height 0.2s ease;
+}
+
+.audio-bars span:nth-child(2) {
+  height: 8px;
+}
+
+.audio-bars span:nth-child(3) {
+  height: 5px;
+}
+
+.audio-toggle.is-playing .audio-bars span:nth-child(1) {
+  animation: eqBar 0.9s ease-in-out infinite;
+}
+
+.audio-toggle.is-playing .audio-bars span:nth-child(2) {
+  animation: eqBar 0.7s ease-in-out 0.15s infinite;
+}
+
+.audio-toggle.is-playing .audio-bars span:nth-child(3) {
+  animation: eqBar 0.85s ease-in-out 0.3s infinite;
+}
+
+@keyframes eqBar {
+  0%, 100% { height: 4px; }
+  50% { height: 12px; }
+}
+
+/* ---------------- Invitation Entrance Gate ---------------- */
+body.gate-open {
+  overflow: hidden;
+}
+
+.invite-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(255, 253, 249, 0.96), rgba(255, 233, 237, 0.98) 68%, rgba(255, 221, 228, 0.99));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.55s ease, visibility 0.55s ease, transform 0.55s ease;
+  cursor: pointer;
+}
+
+.invite-gate.is-dismissed {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1.02);
+  pointer-events: none;
+}
+
+.invite-gate-card {
+  width: min(100%, 440px);
+  padding: 42px 30px 34px;
+  text-align: center;
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid rgba(154, 107, 22, 0.36);
+  border-radius: 28px;
+  box-shadow: 0 28px 64px rgba(43, 33, 28, 0.14), inset 0 0 0 6px rgba(255, 233, 237, 0.55);
+}
+
+.gate-crest {
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(154, 107, 22, 0.38);
+  background: var(--ivory);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 26px rgba(154, 107, 22, 0.14);
+}
+
+.gate-logo {
+  width: 50px;
+  height: auto;
+  object-fit: contain;
+}
+
+.gate-eyebrow {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.gate-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(36px, 7vw, 48px);
+  line-height: 1.05;
+  color: var(--ink);
+  margin: 0 0 10px;
+}
+
+.gate-sub {
+  margin: 0 0 26px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.gate-enter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 28px;
+  border: 1px solid rgba(154, 107, 22, 0.48);
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--brass), var(--brass-bright));
+  color: #fffdf9;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 14px 28px rgba(154, 107, 22, 0.28);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.gate-enter-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 34px rgba(154, 107, 22, 0.34);
+}
+
+.gate-music-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.gate-hint {
+  margin: 14px 0 0;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invite-gate,
+  .audio-toggle.is-playing .audio-bars span {
+    transition: none;
+    animation: none;
+  }
+}
+
 /* ---------------- Floating Bottom Pill Dock ---------------- */
 .dock {
   position: fixed;

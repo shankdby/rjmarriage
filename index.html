@@ -8,14 +8,37 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body>
+  <!-- Invitation Entrance Gate (starts music immediately upon entering) -->
+  <div class="invite-gate" id="invite-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <div class="invite-gate-card">
+      <div class="gate-crest">
+        <img src="assets/ra-logo.png" alt="R &amp; A monogram" class="gate-logo" />
+      </div>
+      <p class="gate-eyebrow" id="gate-dates">SHUBH VIVAH · 19 – 20 FEBRUARY 2027</p>
+      <h2 class="gate-title" id="gate-title">Rohit &amp; Akshita</h2>
+      <p class="gate-sub" id="gate-venue">The Palace By Park Jewels · Jaipur, Rajasthan</p>
+      <button type="button" class="gate-enter-btn" id="gate-enter-btn">
+        <span class="gate-music-icon" aria-hidden="true">♪</span>
+        <span>Open Invitation</span>
+      </button>
+      <p class="gate-hint">Tap to enter with wedding music</p>
+    </div>
+  </div>
+
   <!-- Subtle Top Corner Controls -->
   <div class="topbar">
     <a href="#hero" class="brand-crest" id="brand-crest" aria-label="Rohit &amp; Akshita home">
       <img src="assets/ra-logo.png" alt="R &amp; A monogram" class="brand-logo" />
     </a>
+    <button type="button" class="audio-toggle" id="audio-toggle" aria-label="Toggle wedding music" aria-pressed="false">
+      <span class="audio-bars" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+      <span class="audio-toggle-label" id="audio-toggle-label">Music Off</span>
+    </button>
   </div>
 
   <!-- Floating Bottom Pill Dock -->
@@ -207,7 +230,7 @@
 
   <audio id="bg-audio" src="website%20audio.mpeg" autoplay loop preload="auto" playsinline aria-hidden="true"></audio>
 
-  <script src="wedding-config.js?v=12"></script>
-  <script src="app.js?v=12"></script>
+  <script src="wedding-config.js?v=13"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>

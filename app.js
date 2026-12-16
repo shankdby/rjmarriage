@@ -1788,11 +1788,37 @@
 
   function setupBackgroundAudio() {
     const existing = document.getElementById("bg-audio");
-    if (!cfg.audioSrc || cfg.audioAutoPlay === false) {
-      if (existing) {
-        existing.pause();
-        existing.removeAttribute("autoplay");
+    const gate = document.getElementById("invite-gate");
+    const gateBtn = document.getElementById("gate-enter-btn");
+    const toggleBtn = document.getElementById("audio-toggle");
+    const toggleLabel = document.getElementById("audio-toggle-label");
+
+    const dismissGate = () => {
+      if (!gate) return;
+      gate.classList.add("is-dismissed");
+      gate.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("gate-open");
+    };
+
+    if (gate && cfg.couple) {
+      const gateDates = document.getElementById("gate-dates");
+      const gateTitle = document.getElementById("gate-title");
+      const gateVenue = document.getElementById("gate-venue");
+      if (gateDates && cfg.couple.datesLabel) {
+        gateDates.textContent = `SHUBH VIVAH · ${cfg.couple.datesLabel}`;
       }
+      if (gateTitle && cfg.couple.firstPartner && cfg.couple.secondPartner) {
+        gateTitle.textContent = `${cfg.couple.firstPartner} & ${cfg.couple.secondPartner}`;
+      }
+      if (gateVenue && cfg.couple.venueLabel) {
+        gateVenue.textContent = cfg.couple.venueLabel;
+      }
+    }
+
+    if (!cfg.audioSrc) {
+      if (existing) existing.pause();
+      if (toggleBtn) toggleBtn.style.display = "none";
+      dismissGate();
       return;
     }
 
@@ -1803,9 +1829,53 @@
     }
     audio.loop = true;
     audio.preload = "auto";
-    audio.autoplay = true;
+    audio.autoplay = cfg.audioAutoPlay !== false;
     audio.playsInline = true;
     audio.volume = 0.78;
+
+    const updateAudioButton = () => {
+      if (!toggleBtn) return;
+      const isPlaying = !audio.paused && !audio.muted;
+      toggleBtn.classList.toggle("is-playing", isPlaying);
+      toggleBtn.setAttribute("aria-pressed", String(isPlaying));
+      if (toggleLabel) {
+        toggleLabel.textContent = isPlaying ? "Music On" : "Music Off";
+      }
+    };
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (audio.paused || audio.muted) {
+          audio.muted = false;
+          const p = audio.play();
+          if (p && typeof p.then === "function") {
+            p.then(updateAudioButton).catch(updateAudioButton);
+          }
+        } else {
+          audio.pause();
+        }
+        updateAudioButton();
+      });
+    }
+
+    audio.addEventListener("play", updateAudioButton);
+    audio.addEventListener("pause", updateAudioButton);
+    audio.addEventListener("volumechange", updateAudioButton);
+
+    if (cfg.audioAutoPlay === false) {
+      if (existing) {
+        existing.pause();
+        existing.removeAttribute("autoplay");
+      }
+      dismissGate();
+      updateAudioButton();
+      return;
+    }
+
+    if (gate && audio.paused) {
+      document.body.classList.add("gate-open");
+    }
 
     let gestureBound = false;
     const gestureEvents = ["pointerdown", "pointerup", "touchstart", "touchend", "mousedown", "click", "keydown"];
@@ -1819,41 +1889,94 @@
       });
     };
 
-    const tryPlay = async () => {
+    const startAudioNow = () => {
+      audio.muted = false;
       if (!audio.paused) {
         unbindGestures();
-        return true;
+        dismissGate();
+        updateAudioButton();
+        return Promise.resolve(true);
       }
       try {
-        await audio.play();
+        const playResult = audio.play();
+        if (playResult && typeof playResult.then === "function") {
+          return playResult.then(() => {
+            unbindGestures();
+            dismissGate();
+            updateAudioButton();
+            return true;
+          }).catch(() => {
+            updateAudioButton();
+            return false;
+          });
+        }
         unbindGestures();
-        return true;
+        dismissGate();
+        updateAudioButton();
+        return Promise.resolve(true);
       } catch (_) {
-        return false;
+        updateAudioButton();
+        return Promise.resolve(false);
       }
     };
 
     const onGesture = () => {
-      tryPlay();
+      startAudioNow();
     };
 
     const bindGestures = () => {
       if (gestureBound || !audio.paused) return;
+      if (gate && !gate.classList.contains("is-dismissed")) return;
       gestureBound = true;
       gestureEvents.forEach((evt) => {
         document.addEventListener(evt, onGesture, listenerOpts);
       });
     };
 
-    const retryIfPaused = () => {
-      if (audio.paused) {
-        tryPlay().then((started) => {
-          if (!started) bindGestures();
-        });
+    if (gate) {
+      const handleGateEnter = (e) => {
+        if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+        if (e.type === "keydown") e.preventDefault();
+        e.stopPropagation();
+        audio.muted = false;
+        const p = audio.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            unbindGestures();
+            updateAudioButton();
+          }).catch(() => {
+            updateAudioButton();
+            dismissGate();
+            bindGestures();
+          });
+        }
+        dismissGate();
+        updateAudioButton();
+      };
+      gate.addEventListener("click", handleGateEnter);
+      if (gateBtn) {
+        gateBtn.addEventListener("click", handleGateEnter);
       }
+      gate.addEventListener("keydown", handleGateEnter);
+    }
+
+    audio.addEventListener("play", () => {
+      unbindGestures();
+      dismissGate();
+      updateAudioButton();
+    });
+
+    const retryIfPaused = () => {
+      if (!audio.paused) {
+        dismissGate();
+        updateAudioButton();
+        return;
+      }
+      startAudioNow().then((started) => {
+        if (!started) bindGestures();
+      });
     };
 
-    audio.addEventListener("play", unbindGestures);
     audio.addEventListener("canplay", retryIfPaused, { once: true });
     window.addEventListener("pageshow", retryIfPaused);
 
