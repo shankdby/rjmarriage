@@ -1787,24 +1787,43 @@
   }
 
   function setupBackgroundAudio() {
-    if (!cfg.audioSrc || cfg.audioAutoPlay === false) return;
+    const existing = document.getElementById("bg-audio");
+    if (!cfg.audioSrc || cfg.audioAutoPlay === false) {
+      if (existing) {
+        existing.pause();
+        existing.removeAttribute("autoplay");
+      }
+      return;
+    }
 
-    const audio = new Audio(encodeURI(cfg.audioSrc));
+    const desiredSrc = encodeURI(cfg.audioSrc);
+    const audio = existing || new Audio();
+    if (audio.getAttribute("src") !== desiredSrc) {
+      audio.src = desiredSrc;
+    }
     audio.loop = true;
     audio.preload = "auto";
+    audio.autoplay = true;
+    audio.playsInline = true;
     audio.volume = 0.78;
-    let gestureBound = false;
 
-    const gestureEvents = ["pointerdown", "touchstart", "touchend", "mousedown", "click", "keydown"];
+    let gestureBound = false;
+    const gestureEvents = ["pointerdown", "pointerup", "touchstart", "touchend", "mousedown", "click", "keydown"];
+    const listenerOpts = { capture: true, passive: true };
+
     const unbindGestures = () => {
       if (!gestureBound) return;
       gestureBound = false;
       gestureEvents.forEach((evt) => {
-        document.removeEventListener(evt, tryPlay);
+        document.removeEventListener(evt, onGesture, listenerOpts);
       });
     };
 
     const tryPlay = async () => {
+      if (!audio.paused) {
+        unbindGestures();
+        return true;
+      }
       try {
         await audio.play();
         unbindGestures();
@@ -1814,19 +1833,31 @@
       }
     };
 
+    const onGesture = () => {
+      tryPlay();
+    };
+
     const bindGestures = () => {
-      if (gestureBound) return;
+      if (gestureBound || !audio.paused) return;
       gestureBound = true;
       gestureEvents.forEach((evt) => {
-        document.addEventListener(evt, tryPlay);
+        document.addEventListener(evt, onGesture, listenerOpts);
       });
     };
 
-    audio.addEventListener("play", unbindGestures);
+    const retryIfPaused = () => {
+      if (audio.paused) {
+        tryPlay().then((started) => {
+          if (!started) bindGestures();
+        });
+      }
+    };
 
-    tryPlay().then((started) => {
-      if (!started) bindGestures();
-    });
+    audio.addEventListener("play", unbindGestures);
+    audio.addEventListener("canplay", retryIfPaused, { once: true });
+    window.addEventListener("pageshow", retryIfPaused);
+
+    retryIfPaused();
   }
 
   /* ---------------- Boot ---------------- */
