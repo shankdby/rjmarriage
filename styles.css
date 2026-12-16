@@ -1628,9 +1628,19 @@ canvas.fx.over { z-index: 4; }
   justify-content: center;
 }
 
+.ft-tree ul.ft-roots.ft-roots-2 {
+  justify-content: center;
+  gap: 56px;
+}
+
 .ft-tree ul.ft-roots.ft-roots-3 {
   justify-content: space-between;
   gap: 12px;
+}
+
+.ft-tree ul.ft-roots.ft-roots-4 {
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .ft-branch {
@@ -1641,8 +1651,14 @@ canvas.fx.over { z-index: 4; }
   padding: 0 6px;
 }
 
-.ft-roots-3 > .ft-branch {
+.ft-roots-2 > .ft-branch,
+.ft-roots-3 > .ft-branch,
+.ft-roots-4 > .ft-branch {
   min-width: 0;
+  padding: 0 4px;
+}
+
+.ft-roots-4 .ft-branch {
   padding: 0 4px;
 }
 
@@ -1698,6 +1714,14 @@ canvas.fx.over { z-index: 4; }
   aspect-ratio: 10 / 9;
 }
 
+.ft-roots-2 .ft-node.is-couple .ft-frame {
+  width: 184px;
+}
+
+.ft-roots-2 .ft-node.is-single .ft-frame {
+  width: 130px;
+}
+
 .ft-roots-3 .ft-node.is-couple .ft-frame {
   width: 152px;
 }
@@ -1712,6 +1736,14 @@ canvas.fx.over { z-index: 4; }
 
 .ft-roots-3.ft-compact .ft-node.is-single .ft-frame {
   width: 126px;
+}
+
+.ft-roots-4 .ft-node.is-couple .ft-frame {
+  width: clamp(106px, 9.6vw, 128px);
+}
+
+.ft-roots-4 .ft-node.is-single .ft-frame {
+  width: clamp(82px, 7.6vw, 98px);
 }
 
 .ft-node:hover .ft-frame,
@@ -1768,6 +1800,11 @@ canvas.fx.over { z-index: 4; }
 .ft-roots-3 .ft-name-pill {
   padding: 2px 9px;
   font-size: 13px;
+}
+
+.ft-roots-4 .ft-name-pill {
+  padding: 2px 7px;
+  font-size: 12px;
 }
 
 .ft-node:hover .ft-name-pill,
@@ -1836,8 +1873,28 @@ canvas.fx.over { z-index: 4; }
   opacity: 0.78;
 }
 
+@media (max-width: 1120px) {
+  .ft-tree ul.ft-roots.ft-roots-4 {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 28px 36px;
+  }
+  .ft-roots-4 .ft-node.is-couple .ft-frame {
+    width: 152px;
+  }
+  .ft-roots-4 .ft-node.is-single .ft-frame {
+    width: 112px;
+  }
+  .ft-roots-4 .ft-name-pill {
+    padding: 2px 9px;
+    font-size: 13px;
+  }
+}
+
 @media (max-width: 980px) {
-  .ft-tree ul.ft-roots.ft-roots-3 {
+  .ft-tree ul.ft-roots.ft-roots-2,
+  .ft-tree ul.ft-roots.ft-roots-3,
+  .ft-tree ul.ft-roots.ft-roots-4 {
     flex-direction: column;
     align-items: center;
     gap: 28px;
@@ -1873,12 +1930,16 @@ canvas.fx.over { z-index: 4; }
   .ft-node.is-single .ft-frame {
     width: 70px;
   }
+  .ft-roots-2 .ft-node.is-couple .ft-frame,
   .ft-roots-3 .ft-node.is-couple .ft-frame,
-  .ft-roots-3.ft-compact .ft-node.is-couple .ft-frame {
+  .ft-roots-3.ft-compact .ft-node.is-couple .ft-frame,
+  .ft-roots-4 .ft-node.is-couple .ft-frame {
     width: 112px;
   }
+  .ft-roots-2 .ft-node.is-single .ft-frame,
   .ft-roots-3 .ft-node.is-single .ft-frame,
-  .ft-roots-3.ft-compact .ft-node.is-single .ft-frame {
+  .ft-roots-3.ft-compact .ft-node.is-single .ft-frame,
+  .ft-roots-4 .ft-node.is-single .ft-frame {
     width: 88px;
   }
   .ft-name-pill {
@@ -1886,7 +1947,9 @@ canvas.fx.over { z-index: 4; }
     padding: 2px 6px;
     font-size: 10.5px;
   }
-  .ft-roots-3 .ft-name-pill {
+  .ft-roots-2 .ft-name-pill,
+  .ft-roots-3 .ft-name-pill,
+  .ft-roots-4 .ft-name-pill {
     padding: 2px 8px;
     font-size: 11.5px;
   }

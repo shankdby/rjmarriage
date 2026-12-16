@@ -295,8 +295,8 @@ window.WEDDING_CONFIG = {
       ],
     },
     {
-      id: "manoj-basant-rakesh",
-      label: "Manoj, Basant & Rakesh",
+      id: "manoj-basant-rakesh-hemant",
+      label: "Manoj, Basant, Rakesh & Hemant",
       roots: [
         {
           name: "Manoj - Rashmi",
@@ -327,6 +327,13 @@ window.WEDDING_CONFIG = {
           children: [
             { name: "Tarun - Ruchika", img: "assets/family/tarun-ruchika.jpg?v=2" },
             { name: "Rahul - Nitika", img: "assets/family/rahul-nitika.jpg?v=2" },
+          ],
+        },
+        {
+          name: "Hemant - Kumud",
+          img: "assets/family/hemant-kumud.jpg?v=2",
+          children: [
+            { name: "Rishi", img: "assets/family/rishi.jpg?v=2" },
           ],
         },
       ],
@@ -360,16 +367,9 @@ window.WEDDING_CONFIG = {
       ],
     },
     {
-      id: "hemant-ashish-anil",
-      label: "Hemant, Ashish & Anil",
+      id: "ashish-anil",
+      label: "Ashish & Anil",
       roots: [
-        {
-          name: "Hemant - Kumud",
-          img: "assets/family/hemant-kumud.jpg?v=2",
-          children: [
-            { name: "Rishi", img: "assets/family/rishi.jpg?v=2" },
-          ],
-        },
         {
           name: "Ashish - Ruby",
           img: "assets/family/ashish-ruby.jpg?v=2",
